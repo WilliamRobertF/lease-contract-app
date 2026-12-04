@@ -43,6 +43,8 @@
   "deleteTemplate": "Deletar Modelo",
   "addLandlord": "Adicionar Proprietário",
   "addProperty": "Adicionar Residência",
+  "createLandlord": "Cadastrar Proprietário",
+  "createProperty": "Cadastrar Imóvel",
   "newContract": "Novo Contrato",
   "propertyProfiles": "Residências",
   "street": "Rua",

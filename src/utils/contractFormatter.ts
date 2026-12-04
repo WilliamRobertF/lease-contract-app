@@ -103,15 +103,15 @@ export function formatContract(data: ContractDataForFormat, allClauses: Clause[]
   headerParts.push(`São partes neste instrumento:`);
   
   if (values['LANDLORD']) {
-    headerParts.push(`LOCADOR(A): ${values['LANDLORD']}, ${values['LANDLORD_NATIONALITY'] || ''}, ${values['LANDLORD_MARITAL_STATUS'] || ''}, portador do RG nº ${values['LANDLORD_RG'] || ''} e inscrito no CPF/MF nº ${values['LANDLORD_CPF'] || ''}, nascido em ${values['LANDLORD_BIRTHPLACE'] || ''}.`);
+    headerParts.push(`LOCADOR(A): ${values['LANDLORD']}, ${values['LANDLORD_NATIONALITY'] || ''}, ${values['LANDLORD_MARITAL_STATUS'] || ''}, portador(a) do RG nº ${values['LANDLORD_RG'] || ''} e inscrito(a) no CPF/MF nº ${values['LANDLORD_CPF'] || ''}, nascido(a) em ${values['LANDLORD_BIRTHPLACE'] || ''}.`);
   }
 
   if (values['TENANT']) {
-    headerParts.push(`LOCATÁRIO(A): Senhor ${values['TENANT']}, ${values['TENANT_NATIONALITY'] || ''}, ${values['TENANT_MARITAL_STATUS'] || ''}, portador do RG nº ${values['TENANT_RG'] || ''} e inscrito no CPF nº ${values['TENANT_CPF'] || ''}, nascido em ${values['TENANT_BIRTHPLACE'] || ''}.`);
+    headerParts.push(`LOCATÁRIO(A): Senhor(a) ${values['TENANT']}, ${values['TENANT_NATIONALITY'] || ''}, ${values['TENANT_MARITAL_STATUS'] || ''}, portador(a) do RG nº ${values['TENANT_RG'] || ''} e inscrito(a) no CPF nº ${values['TENANT_CPF'] || ''}, nascido(a) em ${values['TENANT_BIRTHPLACE'] || ''}.`);
   }
 
   if (data.guarantor?.name) {
-    headerParts.push(`FIADOR(A): ${values['GUARANTOR']}, ${values['GUARANTOR_NATIONALITY'] || ''}, portador do RG nº ${values['GUARANTOR_RG'] || ''} e inscrito no CPF nº ${values['GUARANTOR_CPF'] || ''}.`);
+    headerParts.push(`FIADOR(A): ${values['GUARANTOR']}, ${values['GUARANTOR_NATIONALITY'] || ''}, portador(a) do RG nº ${values['GUARANTOR_RG'] || ''} e inscrito(a) no CPF nº ${values['GUARANTOR_CPF'] || ''}, nascido(a) em ${values['GUARANTOR_BIRTHPLACE'] || ''}.`);
   }
 
   if (data.tenant?.nationality) {

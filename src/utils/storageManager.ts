@@ -82,6 +82,15 @@ export async function getClauses(): Promise<Clause[]> {
         await AsyncStorage.setItem(CLAUSES_KEY, JSON.stringify(DEFAULT_CLAUSES));
         return DEFAULT_CLAUSES;
       }
+
+      const hasOldGenderText = clauses.some((c: Clause) =>
+        typeof c.content === 'string' && c.content.includes('ficando este obrigado')
+      );
+      if (hasOldGenderText) {
+        await AsyncStorage.setItem(CLAUSES_KEY, JSON.stringify(DEFAULT_CLAUSES));
+        return DEFAULT_CLAUSES;
+      }
+
       return clauses;
     }
     return DEFAULT_CLAUSES;

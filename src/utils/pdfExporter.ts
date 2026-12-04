@@ -270,14 +270,14 @@ ${contractHtml}
 
 <div class="signature-section">
   <div class="signature-block">
-    <div class="signature-title">LOCADOR:</div>
+    <div class="signature-title">LOCADOR(A):</div>
     <div class="signature-line"></div>
     <div class="signature-name">${landlordName.toUpperCase()}</div>
     <div class="signature-cpf">CPF: ${landlordCPF}</div>
   </div>
 
   <div class="signature-block">
-    <div class="signature-title">LOCATÁRIO:</div>
+    <div class="signature-title">LOCATÁRIO(A):</div>
     <div class="signature-line"></div>
     <div class="signature-name">${tenantName.toUpperCase()}</div>
     <div class="signature-cpf">CPF: ${tenantCPF}</div>
@@ -287,7 +287,7 @@ ${contractHtml}
     guarantorName
       ? `
   <div class="signature-block">
-    <div class="signature-title">FIADOR:</div>
+    <div class="signature-title">FIADOR(A):</div>
     <div class="signature-line"></div>
     <div class="signature-name">${guarantorName.toUpperCase()}</div>
     <div class="signature-cpf">CPF: ${guarantorCPF}</div>

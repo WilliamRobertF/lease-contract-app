@@ -73,7 +73,7 @@ function HomeStack() {
           fontWeight: '600',
           color: colors.text,
         },
-        headerLeftContainerStyle: { paddingLeft: 0 },
+        headerLeftContainerStyle: { paddingLeft: spacing.sm },
         
         headerLeft: () => {
           if (!navigation.canGoBack()) return null;
@@ -86,12 +86,12 @@ function HomeStack() {
             <TouchableOpacity
               onPress={() => navigation.goBack()}
               activeOpacity={0.7}
-              style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.md }}
+              style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingRight: spacing.sm, gap: 2 }}
             >
-              <MaterialCommunityIcons name="chevron-left" size={26} color={colors.primary} />
+              <MaterialCommunityIcons name="chevron-left" size={24} color={colors.primary} />
               <Text
                 numberOfLines={1}
-                style={{ fontSize: 15, color: colors.primary, marginLeft: -4, fontWeight: '500', maxWidth: 110 }}
+                style={{ fontSize: 15, color: colors.primary, fontWeight: '500', maxWidth: 120 }}
               >
                 {backLabel}
               </Text>

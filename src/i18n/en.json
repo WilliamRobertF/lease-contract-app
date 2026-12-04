@@ -240,7 +240,7 @@
   "propertiesRowSubtitle": "Properties you rent out",
   "contractsRowSubtitle": "Contracts you generated",
   "tourStepIntroTitle": "Start here",
-  "tourStepIntroText": "Everything begins in New Contract. In the next steps you will see where the landlord, the property, the clauses and the contract itself are set up.",
+  "tourStepIntroText": "This button starts a contract. In the next steps you will see the whole path, from the landlord record to the PDF.",
   "tourStepLandlordTitle": "1. Register the landlord",
   "tourStepLandlordText": "Tap Add Landlord and fill in the personal data once. It is reused in every contract.",
   "tourStepPropertyTitle": "2. Register the property",

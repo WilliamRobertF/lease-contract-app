@@ -77,16 +77,16 @@ export async function getClauses(): Promise<Clause[]> {
     if (data) {
       const clauses = JSON.parse(data);
       const clause16 = clauses.find((c: Clause) => c.id === 'clause-16');
-      if (clause16 && (clause16.title.includes('Foro') || clause16.title.includes('Competente'))) {
-        console.log('Migrating clauses to new default order...');
-        await AsyncStorage.setItem(CLAUSES_KEY, JSON.stringify(DEFAULT_CLAUSES));
-        return DEFAULT_CLAUSES;
-      }
+      const hasOldDefaultText =
+        (clause16 && (clause16.title.includes('Foro') || clause16.title.includes('Competente'))) ||
+        clauses.some(
+          (c: Clause) =>
+            typeof c.content === 'string' &&
+            (c.content.includes('ficando este obrigado') ||
+              (c.id === 'clause-1' && c.content.includes('é de uma')))
+        );
 
-      const hasOldGenderText = clauses.some((c: Clause) =>
-        typeof c.content === 'string' && c.content.includes('ficando este obrigado')
-      );
-      if (hasOldGenderText) {
+      if (hasOldDefaultText) {
         await AsyncStorage.setItem(CLAUSES_KEY, JSON.stringify(DEFAULT_CLAUSES));
         return DEFAULT_CLAUSES;
       }

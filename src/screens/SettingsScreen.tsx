@@ -21,6 +21,7 @@ import { saveClauses } from '../utils/storageManager';
 import { saveLanguage } from '../i18n/i18n';
 import { useOnboarding } from '../context/OnboardingContext';
 import { exportData, importData } from '../utils/backupManager';
+import { exportReportPDF } from '../utils/reportExporter';
 import { colors, radius, spacing } from '../theme/theme';
 import * as Updates from 'expo-updates';
 
@@ -54,6 +55,10 @@ export default function SettingsScreen() {
 
   const handleExport = async () => {
     await exportData(t);
+  };
+
+  const handleExportReport = async () => {
+    await exportReportPDF();
   };
 
   const handleImport = async () => {
@@ -255,6 +260,12 @@ export default function SettingsScreen() {
                 title={t('exportData')}
                 description={t('exportDescription')}
                 onPress={handleExport}
+              />
+              <SettingItem
+                icon="file-chart"
+                title={t('exportReport')}
+                description={t('exportReportDescription')}
+                onPress={handleExportReport}
               />
               <View style={styles.privacyWarning}>
                 <MaterialCommunityIcons name="shield-alert-outline" size={18} color="#8a6d3b" />

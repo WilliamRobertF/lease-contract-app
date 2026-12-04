@@ -30,3 +30,7 @@ React Native with Expo (SDK 54) and TypeScript. Forms use Formik and Yup, naviga
 ## License
 
 MIT. See the LICENSE file.
+
+## Legal notice
+
+This app does not replace legal advice. Every contract it generates should be reviewed by a professional before it is signed.

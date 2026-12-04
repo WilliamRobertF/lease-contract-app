@@ -152,7 +152,7 @@ export const TourProvider = ({ children }: { children: ReactNode }) => {
       clearTimeout(transitionTimer.current);
     }
 
-    transitionTimer.current = setTimeout(() => setIsTransitioning(false), 650);
+    transitionTimer.current = setTimeout(() => setIsTransitioning(false), 900);
   }, []);
 
   const startTour = useCallback(() => {
@@ -251,12 +251,14 @@ export function useTourTarget(key: string) {
       return;
     }
 
-    const firstMeasure = setTimeout(measure, 500);
-    const secondMeasure = setTimeout(measure, 950);
+    const firstMeasure = setTimeout(measure, 300);
+    const secondMeasure = setTimeout(measure, 600);
+    const thirdMeasure = setTimeout(measure, 850);
 
     return () => {
       clearTimeout(firstMeasure);
       clearTimeout(secondMeasure);
+      clearTimeout(thirdMeasure);
     };
   }, [isTargeted, measure]);
 

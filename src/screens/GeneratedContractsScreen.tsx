@@ -16,7 +16,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDate } from 'date-fns';
 import { GeneratedContract } from '../types/contractTypes';
 import { NavigationProp } from '../types/navigationTypes';
-import { getGeneratedContracts, deleteGeneratedContract, getClauses, getLandlords } from '../utils/storageManager';
+import { getGeneratedContracts, deleteGeneratedContract, getClauses, getLandlords, getTemplates } from '../utils/storageManager';
 import { formatContract, removeClauseTitles } from '../utils/contractFormatter';
 import { exportToPDF } from '../utils/pdfExporter';
 import { colors, radius, spacing } from '../theme/theme';
@@ -53,12 +53,21 @@ export default function GeneratedContractsScreen() {
       } else {
         const clauses = await getClauses();
         const landlords = await getLandlords();
+        const templates = await getTemplates();
         const landlord = landlords.find(l => l.id === contract.landlordId);
         
         if (!landlord) {
           setFormattedText(t('landlordNotFound'));
           return;
         }
+
+        const template = templates.find(t => t.id === contract.templateId) || {
+          id: contract.templateId,
+          name: '',
+          clauseIds: clauses.map(c => c.id),
+          hasGuarantor: Boolean(contract.guarantor),
+          createdAt: new Date(),
+        };
 
         const formattedOutput = formatContract(
           {
@@ -69,17 +78,14 @@ export default function GeneratedContractsScreen() {
               data: contract.property,
             },
             tenant: contract.tenant,
-            template: {
-              id: contract.templateId,
-              name: '',
-              clauseIds: [],
-              hasGuarantor: false,
-              createdAt: new Date(),
-            },
+            guarantor: contract.guarantor,
+            hasGuarantor: Boolean(contract.guarantor),
+            template,
             startDate: contract.startDate,
             endDate: contract.endDate,
             monthlyRent: contract.monthlyRent,
             dueDay: contract.dueDay,
+            contractLocation: contract.contractLocation,
           },
           clauses
         );

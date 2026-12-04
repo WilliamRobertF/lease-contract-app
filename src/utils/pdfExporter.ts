@@ -1,6 +1,9 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { Alert } from "react-native";
+import { format } from "date-fns";
+import { enUS, ptBR } from "date-fns/locale";
+import i18n from "../i18n/i18n";
 
 export async function exportToPDF(
   htmlContent: string,
@@ -61,7 +64,15 @@ function generateContractHTML(
   const guarantorCPF = contractData?.guarantor?.cpf || "";
 
   const contractLocation = contractData?.contractLocation || "";
-  const contractDate = contractData?.contractDate ? new Date(contractData.contractDate) : new Date();
+  const contractDateValue = contractData?.contractDate
+    ? new Date(contractData.contractDate)
+    : new Date();
+  const contractDate = Number.isNaN(contractDateValue.getTime())
+    ? new Date()
+    : contractDateValue;
+  const contractDateFormatted = format(contractDate, "PPP", {
+    locale: i18n.language === "pt" ? ptBR : enUS,
+  });
   const propertyDescription = contractData?.property?.data?.description || "";
 
   // Contract financial and date information
@@ -195,7 +206,7 @@ function generateContractHTML(
 ${contractHtml}
 
 <div class="date-location">
-  <strong>${contractLocation.toUpperCase()}, ${formatBrazilianDate(contractDate)}</strong>
+  <strong>${contractLocation.toUpperCase()}, ${contractDateFormatted}</strong>
 </div>
 
 <div class="signature-section">

@@ -6,7 +6,6 @@ import {
   ScrollView,
   Dimensions,
   TouchableOpacity,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -14,6 +13,8 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useOnboarding } from '../context/OnboardingContext';
 import { NavigationProp } from '../types/navigationTypes';
+import PrimaryButton from '../components/PrimaryButton';
+import { colors, radius, spacing, typography } from '../theme/theme';
 
 const { width } = Dimensions.get('window');
 
@@ -22,6 +23,7 @@ interface OnboardingSlide {
   title: string;
   description: string;
   color: string;
+  tint: string;
 }
 
 export default function OnboardingScreen() {
@@ -37,7 +39,8 @@ export default function OnboardingScreen() {
       description: t('onboarding.welcome.description', {
         defaultValue: 'Criar contratos de locação agora é simples e rápido. Siga o passo a passo!',
       }),
-      color: '#1976d2',
+      color: colors.primary,
+      tint: colors.primarySoft,
     },
     {
       icon: 'account-group',
@@ -45,7 +48,8 @@ export default function OnboardingScreen() {
       description: t('onboarding.profiles.description', {
         defaultValue: 'Primeiro, vá em "Proprietários" e "Residências" para cadastrar os dados. Você só precisa fazer isso uma vez!',
       }),
-      color: '#388e3c',
+      color: colors.success,
+      tint: colors.successSoft,
     },
     {
       icon: 'file-document-edit',
@@ -53,7 +57,8 @@ export default function OnboardingScreen() {
       description: t('onboarding.customization.description', {
         defaultValue: 'Nas configurações, você pode editar cláusulas e criar modelos personalizados para diferentes situações.',
       }),
-      color: '#f57c00',
+      color: colors.warning,
+      tint: colors.warningSoft,
     },
     {
       icon: 'lightning-bolt',
@@ -61,7 +66,8 @@ export default function OnboardingScreen() {
       description: t('onboarding.generate.description', {
         defaultValue: 'Clique em "Novo Contrato", selecione o proprietário e residência, preencha os dados do inquilino e pronto!',
       }),
-      color: '#7b1fa2',
+      color: colors.accent,
+      tint: colors.accentSoft,
     },
   ];
 
@@ -89,7 +95,20 @@ export default function OnboardingScreen() {
   const isLastSlide = currentIndex === slides.length - 1;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <View style={styles.topBar}>
+        <Text style={styles.stepLabel}>
+          {t('onboarding.stepOf', { current: currentIndex + 1, total: slides.length })}
+        </Text>
+        {!isLastSlide && (
+          <TouchableOpacity style={styles.skipButton} onPress={handleGetStarted} activeOpacity={0.7}>
+            <Text style={styles.skipButtonText}>
+              {t('onboarding.skip', { defaultValue: 'Pular' })}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
       <ScrollView
         ref={scrollViewRef}
         horizontal
@@ -101,8 +120,8 @@ export default function OnboardingScreen() {
       >
         {slides.map((slide, index) => (
           <View key={index} style={[styles.slide, { width }]}>
-            <View style={[styles.iconContainer, { backgroundColor: slide.color }]}>
-              <MaterialCommunityIcons name={slide.icon} size={80} color="#fff" />
+            <View style={[styles.iconContainer, { backgroundColor: slide.tint }]}>
+              <MaterialCommunityIcons name={slide.icon} size={62} color={slide.color} />
             </View>
             <Text style={styles.title}>{slide.title}</Text>
             <Text style={styles.description}>{slide.description}</Text>
@@ -110,54 +129,29 @@ export default function OnboardingScreen() {
         ))}
       </ScrollView>
 
-      {/* Pagination Dots */}
-      <View style={styles.pagination}>
-        {slides.map((_, index) => (
-          <View
-            key={index}
-            style={[
-              styles.paginationDot,
-              index === currentIndex && styles.paginationDotActive,
-            ]}
-          />
-        ))}
-      </View>
+      <View style={styles.footer}>
+        <View style={styles.pagination}>
+          {slides.map((_, index) => (
+            <View
+              key={index}
+              style={[
+                styles.paginationDot,
+                index === currentIndex && styles.paginationDotActive,
+              ]}
+            />
+          ))}
+        </View>
 
-      {/* Action Buttons */}
-      <View style={styles.buttonContainer}>
-        {!isLastSlide ? (
-          <>
-            <TouchableOpacity
-              style={styles.skipButton}
-              onPress={handleGetStarted}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.skipButtonText}>
-                {t('onboarding.skip', { defaultValue: 'Pular' })}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.nextButton}
-              onPress={scrollToNext}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.nextButtonText}>
-                {t('onboarding.next', { defaultValue: 'Próximo' })}
-              </Text>
-              <MaterialCommunityIcons name="chevron-right" size={24} color="#fff" />
-            </TouchableOpacity>
-          </>
-        ) : (
-          <TouchableOpacity
-            style={styles.getStartedButton}
-            onPress={handleGetStarted}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.getStartedButtonText}>
-              {t('onboarding.getStarted', { defaultValue: 'Começar' })}
-            </Text>
-          </TouchableOpacity>
-        )}
+        <PrimaryButton
+          label={
+            isLastSlide
+              ? t('onboarding.getStarted', { defaultValue: 'Começar' })
+              : t('onboarding.next', { defaultValue: 'Próximo' })
+          }
+          icon="arrow-right"
+          onPress={isLastSlide ? handleGetStarted : scrollToNext}
+          style={styles.actionButton}
+        />
       </View>
     </SafeAreaView>
   );
@@ -166,7 +160,17 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: colors.background,
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+  },
+  stepLabel: {
+    ...typography.label,
   },
   scrollView: {
     flex: 1,
@@ -175,120 +179,66 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: 36,
   },
   iconContainer: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
+    width: 136,
+    height: 136,
+    borderRadius: 68,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 40,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 12,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
+    marginBottom: spacing.xl,
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '700',
-    color: '#333',
-    marginBottom: 16,
+    color: colors.text,
+    letterSpacing: -0.4,
+    marginBottom: spacing.md,
     textAlign: 'center',
   },
   description: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: 15,
+    color: colors.textMuted,
     textAlign: 'center',
-    lineHeight: 24,
-    paddingHorizontal: 20,
+    lineHeight: 23,
+    paddingHorizontal: spacing.sm,
+  },
+  footer: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   pagination: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 20,
+    paddingVertical: spacing.lg,
   },
   paginationDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#ccc',
+    backgroundColor: colors.borderStrong,
     marginHorizontal: 4,
   },
   paginationDotActive: {
-    backgroundColor: '#1976d2',
-    width: 24,
+    backgroundColor: colors.primary,
+    width: 26,
   },
-  buttonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+  actionButton: {
+    width: '100%',
   },
   skipButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   skipButtonText: {
-    fontSize: 16,
-    color: '#666',
-    fontWeight: '500',
-  },
-  nextButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1976d2',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 25,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#1976d2',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
-  },
-  nextButtonText: {
-    fontSize: 16,
-    color: '#fff',
+    fontSize: 13,
+    color: colors.textMuted,
     fontWeight: '600',
-    marginRight: 4,
-  },
-  getStartedButton: {
-    flex: 1,
-    backgroundColor: '#1976d2',
-    paddingVertical: 16,
-    borderRadius: 25,
-    alignItems: 'center',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#1976d2',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
-  },
-  getStartedButtonText: {
-    fontSize: 18,
-    color: '#fff',
-    fontWeight: '700',
   },
 });

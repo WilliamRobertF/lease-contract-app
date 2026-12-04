@@ -1,10 +1,11 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { getHasSeenOnboarding, setHasSeenOnboarding as setStorageHasSeenOnboarding, resetAllData } from '../utils/storageManager';
+import { getHasSeenOnboarding, setHasSeenOnboarding as setStorageHasSeenOnboarding, clearOnboarding, resetAllData } from '../utils/storageManager';
 
 interface OnboardingContextType {
   hasSeenOnboarding: boolean;
   isLoading: boolean;
   completeOnboarding: () => Promise<void>;
+  replayOnboarding: () => Promise<void>;
   resetOnboarding: () => Promise<void>;
 }
 
@@ -38,6 +39,15 @@ export const OnboardingProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const replayOnboarding = async () => {
+    try {
+      await clearOnboarding();
+      setHasSeenOnboarding(false);
+    } catch (error) {
+      console.error('Error replaying onboarding:', error);
+    }
+  };
+
   const resetOnboarding = async () => {
     try {
       await resetAllData();
@@ -54,6 +64,7 @@ export const OnboardingProvider = ({ children }: { children: ReactNode }) => {
         hasSeenOnboarding,
         isLoading,
         completeOnboarding,
+        replayOnboarding,
         resetOnboarding,
       }}
     >

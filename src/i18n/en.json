@@ -195,6 +195,8 @@
   "later": "Later",
   "manageClausesDescription": "Manage and create clauses",
   "manageTemplatesDescription": "Manage contract templates",
+  "replayTutorial": "Show Tutorial Again",
+  "replayTutorialDescription": "Review how the app works",
   "onboarding": {
     "welcome": {
       "title": "Welcome!",
@@ -214,6 +216,7 @@
     },
     "skip": "Skip",
     "next": "Next",
-    "getStarted": "Get Started"
+    "getStarted": "Get Started",
+    "stepOf": "Step {{current}} of {{total}}"
   }
 }

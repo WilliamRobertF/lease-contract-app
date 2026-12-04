@@ -21,12 +21,13 @@ import { saveClauses } from '../utils/storageManager';
 import { saveLanguage } from '../i18n/i18n';
 import { useOnboarding } from '../context/OnboardingContext';
 import { exportData, importData } from '../utils/backupManager';
+import { colors, radius, spacing } from '../theme/theme';
 import * as Updates from 'expo-updates';
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
-  const { resetOnboarding } = useOnboarding();
+  const { resetOnboarding, replayOnboarding } = useOnboarding();
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
 
@@ -224,6 +225,13 @@ export default function SettingsScreen() {
               navigation.navigate('Templates')
             }
           />
+
+          <SettingItem
+            icon="play-circle-outline"
+            title={t('replayTutorial')}
+            description={t('replayTutorialDescription')}
+            onPress={replayOnboarding}
+          />
         </View>
 
         <View style={styles.advancedSection}>
@@ -277,12 +285,12 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
   },
   section: {
     marginBottom: 12,
@@ -306,14 +314,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   collapsibleContent: {
-    backgroundColor: '#f5f5f5',
-    paddingTop: 12,
-    paddingHorizontal: 16
+    backgroundColor: 'transparent',
+    paddingTop: spacing.md,
+    paddingHorizontal: spacing.sm,
   },
   separator: {
     height: 1,
-    backgroundColor: '#e0e0e0',
-    marginVertical: 8,
+    backgroundColor: colors.border,
+    marginVertical: spacing.md,
   },
   advancedItem: {
     paddingHorizontal: 0,
@@ -323,20 +331,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 14,
-    backgroundColor: '#f9f9f9',
-    borderRadius: 8,
-    marginBottom: 10,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing.sm,
   },
   settingItemDangerous: {
-    backgroundColor: '#ffebee',
+    backgroundColor: colors.dangerSoft,
+    borderColor: '#fecaca',
   },
   settingItemContent: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    gap: 12,
+    gap: spacing.md,
   },
   settingItemText: {
     flex: 1,
@@ -344,15 +355,15 @@ const styles = StyleSheet.create({
   settingItemTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   settingItemTitleDangerous: {
-    color: '#f44336',
+    color: colors.danger,
   },
   settingItemDescription: {
-    fontSize: 13,
-    color: '#999',
-    marginTop: 4,
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 2,
   },
   languageOption: {
     flexDirection: 'row',

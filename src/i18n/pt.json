@@ -192,6 +192,8 @@
   "later": "Depois",
   "manageClausesDescription": "Gerenciar e criar cláusulas",
   "manageTemplatesDescription": "Gerenciar modelos de contrato",
+  "replayTutorial": "Ver Tutorial Novamente",
+  "replayTutorialDescription": "Rever como o app funciona",
   "onboarding": {
     "welcome": {
       "title": "Bem-vindo!",
@@ -211,6 +213,7 @@
     },
     "skip": "Pular",
     "next": "Próximo",
-    "getStarted": "Começar"
+    "getStarted": "Começar",
+    "stepOf": "Passo {{current}} de {{total}}"
   }
 }

@@ -56,6 +56,34 @@ export const NATIONALITIES_EN = [
   'Ecuadorian',
 ];
 
+export const NATIONALITIES_ES = [
+  'Brasileño(a)',
+  'Estadounidense',
+  'Argentino(a)',
+  'Portugués(esa)',
+  'Español(a)',
+  'Italiano(a)',
+  'Francés(esa)',
+  'Alemán(ana)',
+  'Inglés(esa)',
+  'Chino(a)',
+  'Japonés(esa)',
+  'Coreano(a)',
+  'Mexicano(a)',
+  'Canadiense',
+  'Australiano(a)',
+  'Ruso(a)',
+  'Indio(a)',
+  'Chileno(a)',
+  'Colombiano(a)',
+  'Peruano(a)',
+  'Venezolano(a)',
+  'Uruguayo(a)',
+  'Paraguayo(a)',
+  'Boliviano(a)',
+  'Ecuatoriano(a)',
+];
+
 export const BRAZILIAN_CITIES = [
   'Salvador, BA',
   'São Paulo, SP',
@@ -107,6 +135,10 @@ export const BRAZILIAN_CITIES = [
   'Vitória, ES',
   'Carapicuíba, SP',
   'Vitória da Conquista, BA',
+  'Rio Branco, AC',
+  'Porto Velho, RO',
+  'Boa Vista, RR',
+  'Palmas, TO',
 ];
 
 export const INTERNATIONAL_CITIES_PT = [
@@ -155,8 +187,32 @@ export const INTERNATIONAL_CITIES_EN = [
   'Toronto, Canada',
 ];
 
+export const INTERNATIONAL_CITIES_ES = [
+  'Lisboa, Portugal',
+  'Oporto, Portugal',
+  'Madrid, España',
+  'Barcelona, España',
+  'París, Francia',
+  'Londres, Inglaterra',
+  'Roma, Italia',
+  'Milán, Italia',
+  'Nueva York, EE. UU.',
+  'Los Ángeles, EE. UU.',
+  'Buenos Aires, Argentina',
+  'Santiago, Chile',
+  'Lima, Perú',
+  'Bogotá, Colombia',
+  'Ciudad de México, México',
+  'Tokio, Japón',
+  'Pekín, China',
+  'Seúl, Corea del Sur',
+  'Sídney, Australia',
+  'Toronto, Canadá',
+];
+
 export const ALL_BIRTHPLACES_PT = [...BRAZILIAN_CITIES, ...INTERNATIONAL_CITIES_PT];
 export const ALL_BIRTHPLACES_EN = [...BRAZILIAN_CITIES, ...INTERNATIONAL_CITIES_EN];
+export const ALL_BIRTHPLACES_ES = [...BRAZILIAN_CITIES, ...INTERNATIONAL_CITIES_ES];
 
 export const BRAZILIAN_NEIGHBORHOODS = [
   // Salvador neighborhoods

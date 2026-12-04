@@ -1,5 +1,6 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
+import * as FileSystem from "expo-file-system/legacy";
 import { Alert } from "react-native";
 import { format } from "date-fns";
 import { enUS, ptBR } from "date-fns/locale";
@@ -10,6 +11,8 @@ export async function exportToPDF(
   fileName: string = "contract.pdf",
   contractData?: any
 ) {
+  let sharedUri: string | null = null;
+
   try {
     const htmlString = generateContractHTML(htmlContent, contractData);
 
@@ -21,18 +24,41 @@ export async function exportToPDF(
       margins: { top: 40, bottom: 40, left: 40, right: 40 },
     });
 
+    sharedUri = await moveToReadableName(uri, fileName);
+
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(uri, {
+      await Sharing.shareAsync(sharedUri, {
         mimeType: "application/pdf",
         dialogTitle: `Salvar ou compartilhar ${fileName}`,
         UTI: "com.adobe.pdf",
       });
     } else {
-      Alert.alert("Sucesso", `Contrato salvo em: ${uri}`);
+      Alert.alert("Sucesso", `Contrato salvo em: ${sharedUri}`);
     }
   } catch (error) {
     console.error("Error exporting to PDF:", error);
     Alert.alert("Erro", "Falha ao gerar PDF");
+  } finally {
+    if (sharedUri) {
+      try {
+        await FileSystem.deleteAsync(sharedUri, { idempotent: true });
+      } catch (error) {
+        console.error("Error deleting exported PDF:", error);
+      }
+    }
+  }
+}
+
+async function moveToReadableName(sourceUri: string, fileName: string): Promise<string> {
+  try {
+    const safeName = fileName.replace(/[^\w.-]+/g, "_");
+    const targetUri = `${FileSystem.cacheDirectory}${safeName}`;
+    await FileSystem.deleteAsync(targetUri, { idempotent: true });
+    await FileSystem.moveAsync({ from: sourceUri, to: targetUri });
+    return targetUri;
+  } catch (error) {
+    console.error("Error renaming exported PDF:", error);
+    return sourceUri;
   }
 }
 
@@ -101,15 +127,32 @@ function generateContractHTML(
     .split("\n")
     .filter((line: string) => line.trim().length > 0)
     .map((line: string) => line.trim());
-  
-  // Process lines: include all content from header and clauses
-  let contractHtml = "";
-  
-  textLines.forEach((line: string) => {
-    if (line.length > 0) {
-      contractHtml += `<p style="text-align: justify; margin-bottom: 12pt;"><strong>${line}</strong></p>`;
-    }
-  });
+
+  const escapeHtml = (value: string) =>
+    value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+  const contractHtml = textLines
+    .map((line: string) => {
+      const clauseMatch = line.match(/^(CL[ÁA]USULA\s+[^:]+):\s*(.*)$/i);
+      if (clauseMatch) {
+        return `<p class="clause"><span class="clause-label">${escapeHtml(
+          clauseMatch[1]
+        )}:</span> ${escapeHtml(clauseMatch[2])}</p>`;
+      }
+
+      const partyMatch = line.match(/^([A-ZÁÀÂÃÉÊÍÓÔÕÚÇ()/\s]+):\s*(.*)$/);
+      if (partyMatch) {
+        return `<p class="party"><span class="party-label">${escapeHtml(
+          partyMatch[1]
+        )}:</span> ${escapeHtml(partyMatch[2])}</p>`;
+      }
+
+      return `<p>${escapeHtml(line)}</p>`;
+    })
+    .join("\n");
 
   return `
 <!DOCTYPE html>
@@ -120,81 +163,97 @@ function generateContractHTML(
   <style>
     @page {
       size: A4;
-      margin: 40pt;
+      margin: 48pt 44pt;
     }
 
     body {
       font-family: "Times New Roman", serif;
-      font-size: 12pt;
-      font-weight: bold;
-      color: #000;
-      line-height: 1.35;
+      font-size: 11.5pt;
+      color: #111;
+      line-height: 1.5;
       text-align: justify;
+      margin: 0;
     }
 
     h1 {
       text-align: center;
-      font-size: 16pt;
+      font-size: 15pt;
       font-weight: bold;
-      margin-bottom: 18pt;
+      letter-spacing: 0.5pt;
+      margin: 0 0 22pt 0;
       text-transform: uppercase;
-      font-family: Arial, sans-serif;
     }
 
     p {
-      margin-bottom: 10pt;
-      font-weight: bold;
+      margin: 0 0 9pt 0;
       text-align: justify;
+    }
+
+    p.clause {
+      margin: 0 0 12pt 0;
+    }
+
+    .clause-label {
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    p.party {
+      margin: 0 0 10pt 0;
+    }
+
+    .party-label {
+      font-weight: bold;
     }
 
     .date-location {
       text-align: center;
-      margin-bottom: 40pt;
-      font-weight: bold;
+      margin-top: 26pt;
+      font-size: 11.5pt;
     }
 
     .signature-section {
-      margin-top: 40pt;
-      text-align: left;
+      margin-top: 34pt;
     }
 
     .signature-block {
-      margin-top: 24pt;
-      margin-bottom: 12pt;
-      text-align: left;
-    }
-
-    .signature-line {
-      margin-top: 30pt;
-      border-bottom: 1px solid #000;
-      width: 100%;
-      height: 1pt;
+      margin-top: 26pt;
     }
 
     .signature-title {
       font-weight: bold;
       text-transform: uppercase;
-      margin-bottom: 12pt;
-      font-size: 12pt;
+      font-size: 10.5pt;
+      letter-spacing: 0.3pt;
+      margin-bottom: 26pt;
+    }
+
+    .signature-line {
+      border-bottom: 1px solid #000;
+      height: 1pt;
+      margin-bottom: 4pt;
     }
 
     .signature-name {
       font-weight: bold;
-      margin-top: 2pt;
-      font-size: 12pt;
+      font-size: 10.5pt;
+      text-transform: uppercase;
     }
 
     .signature-cpf {
-      font-weight: bold;
-      font-size: 12pt;
+      font-size: 10pt;
+      color: #222;
     }
 
-    .parties {
-      margin-bottom: 14pt;
+    .witnesses {
+      display: flex;
+      flex-direction: row;
+      gap: 28pt;
+      margin-top: 6pt;
     }
 
-    .clauses {
-      margin-bottom: 24pt;
+    .witness {
+      flex: 1;
     }
   </style>
 </head>
@@ -213,15 +272,15 @@ ${contractHtml}
   <div class="signature-block">
     <div class="signature-title">LOCADOR:</div>
     <div class="signature-line"></div>
-    <div class="signature-name"><strong>${landlordName.toUpperCase()}</strong></div>
-    <div class="signature-cpf"><strong>CPF: ${landlordCPF}</strong></div>
+    <div class="signature-name">${landlordName.toUpperCase()}</div>
+    <div class="signature-cpf">CPF: ${landlordCPF}</div>
   </div>
 
   <div class="signature-block">
     <div class="signature-title">LOCATÁRIO:</div>
     <div class="signature-line"></div>
-    <div class="signature-name"><strong>${tenantName.toUpperCase()}</strong></div>
-    <div class="signature-cpf"><strong>CPF: ${tenantCPF}</strong></div>
+    <div class="signature-name">${tenantName.toUpperCase()}</div>
+    <div class="signature-cpf">CPF: ${tenantCPF}</div>
   </div>
 
   ${
@@ -230,22 +289,22 @@ ${contractHtml}
   <div class="signature-block">
     <div class="signature-title">FIADOR:</div>
     <div class="signature-line"></div>
-    <div class="signature-name"><strong>${guarantorName.toUpperCase()}</strong></div>
-    <div class="signature-cpf"><strong>CPF: ${guarantorCPF}</strong></div>
+    <div class="signature-name">${guarantorName.toUpperCase()}</div>
+    <div class="signature-cpf">CPF: ${guarantorCPF}</div>
   </div>`
       : ""
   }
 
   <div class="signature-block">
     <div class="signature-title">TESTEMUNHAS:</div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20pt; margin-top: 14pt;">
-      <div>
+    <div class="witnesses">
+      <div class="witness">
         <div class="signature-line"></div>
-        <div class="signature-cpf"><strong>CPF: _____________________</strong></div>
+        <div class="signature-cpf">CPF: _____________________</div>
       </div>
-      <div>
+      <div class="witness">
         <div class="signature-line"></div>
-        <div class="signature-cpf"><strong>CPF: _____________________</strong></div>
+        <div class="signature-cpf">CPF: _____________________</div>
       </div>
     </div>
   </div>

@@ -69,6 +69,7 @@ export default function PropertyProfilesScreen() {
   const [cepStatus, setCepStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const lastCepLookup = useRef('');
+  const autoFilled = useRef({ street: '', neighborhood: '', cityState: '' });
   const keyboardVisible = useKeyboardVisible();
   const sectionY = useRef<{ [key: string]: number }>({});
 
@@ -90,6 +91,15 @@ export default function PropertyProfilesScreen() {
     setFieldValue('zipCode', text);
 
     const digits = text.replace(/\D/g, '');
+
+    if (digits.length < 8) {
+      lastCepLookup.current = '';
+      if (cepStatus === 'failed') {
+        setCepStatus('idle');
+      }
+      return;
+    }
+
     if (digits.length !== 8 || lastCepLookup.current === digits) {
       return;
     }
@@ -105,17 +115,41 @@ export default function PropertyProfilesScreen() {
 
     setCepStatus('idle');
 
-    if (!values.street.trim() && address.street) {
-      setFieldValue('street', address.street);
-    }
-    if (!values.neighborhood.trim() && address.neighborhood) {
-      setFieldValue('neighborhood', address.neighborhood);
-    }
-    if (!values.city?.trim() && address.city) {
-      setCityStateValue(`${address.city}, ${address.state}`);
-      setFieldValue('city', address.city);
-      setFieldValue('state', address.state);
-    }
+    const replaceIfUntouched = (
+      current: string,
+      previousAuto: string,
+      next: string,
+      apply: (value: string) => void
+    ) => {
+      if (current.trim() === '' || current === previousAuto) {
+        apply(next);
+      }
+    };
+
+    const cityState = address.city ? `${address.city}, ${address.state}` : '';
+
+    replaceIfUntouched(values.street, autoFilled.current.street, address.street, (value) =>
+      setFieldValue('street', value)
+    );
+    replaceIfUntouched(
+      values.neighborhood,
+      autoFilled.current.neighborhood,
+      address.neighborhood,
+      (value) => setFieldValue('neighborhood', value)
+    );
+    replaceIfUntouched(cityStateValue, autoFilled.current.cityState, cityState, (value) => {
+      setCityStateValue(value);
+
+      const [city, state] = value.split(',').map((part) => part.trim());
+      setFieldValue('city', city || '');
+      setFieldValue('state', state || '');
+    });
+
+    autoFilled.current = {
+      street: address.street,
+      neighborhood: address.neighborhood,
+      cityState,
+    };
   };
 
 

@@ -10,17 +10,19 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDate } from 'date-fns';
 import { GeneratedContract } from '../types/contractTypes';
+import { NavigationProp } from '../types/navigationTypes';
 import { getGeneratedContracts, deleteGeneratedContract, getClauses, getLandlords } from '../utils/storageManager';
 import { formatContract, removeClauseTitles } from '../utils/contractFormatter';
 import { exportToPDF } from '../utils/pdfExporter';
 
 export default function GeneratedContractsScreen() {
   const { t } = useTranslation();
+  const navigation = useNavigation<NavigationProp>();
   const [contracts, setContracts] = useState<GeneratedContract[]>([]);
   const [selectedContract, setSelectedContract] = useState<GeneratedContract | null>(null);
   const [formattedText, setFormattedText] = useState('');
@@ -108,6 +110,12 @@ export default function GeneratedContractsScreen() {
         },
       },
     ]);
+  };
+
+  const handleDuplicateContract = (contract: GeneratedContract) => {
+    setSelectedContract(null);
+    setFormattedText('');
+    navigation.navigate('ContractGeneration', { duplicateFrom: contract });
   };
 
   const handleExportPDF = async () => {
@@ -235,6 +243,16 @@ export default function GeneratedContractsScreen() {
                 <Text style={styles.formattedContractText}>{formattedText}</Text>
                 <View style={{ height: 20 }} />
               </ScrollView>
+            )}
+
+            {selectedContract && (
+              <TouchableOpacity
+                style={styles.duplicateModalButton}
+                onPress={() => handleDuplicateContract(selectedContract)}
+              >
+                <MaterialCommunityIcons name="content-duplicate" size={20} color="#1976d2" />
+                <Text style={styles.duplicateModalButtonText}>{t('duplicateContract')}</Text>
+              </TouchableOpacity>
             )}
 
             {selectedContract && (
@@ -454,6 +472,24 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#222',
     lineHeight: 20,
+  },
+  duplicateModalButton: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#1976d2',
+    borderRadius: 6,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 16,
+    marginBottom: 8,
+  },
+  duplicateModalButtonText: {
+    color: '#1976d2',
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 8,
   },
   deleteModalButton: {
     flexDirection: 'row',

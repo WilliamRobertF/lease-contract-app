@@ -1,11 +1,12 @@
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { GeneratedContract } from './contractTypes';
 
 export type RootStackParamList = {
   Onboarding: undefined;
   MainTabs: undefined;
   HomeScreen: undefined;
   ContractForm: undefined;
-  ContractGeneration: undefined;
+  ContractGeneration: { duplicateFrom?: GeneratedContract } | undefined;
   GeneratedContracts: undefined;
   LandlordProfiles: { returnTo?: keyof RootStackParamList } | undefined;
   PropertyProfiles: { returnTo?: keyof RootStackParamList } | undefined;

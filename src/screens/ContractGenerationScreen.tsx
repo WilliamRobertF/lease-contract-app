@@ -14,9 +14,9 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { NavigationProp } from '../types/navigationTypes';
+import { NavigationProp, RootStackParamList } from '../types/navigationTypes';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { formatDate } from 'date-fns';
@@ -53,6 +53,7 @@ interface ContractGenerationState {
 export default function ContractGenerationScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
+  const route = useRoute<RouteProp<RootStackParamList, 'ContractGeneration'>>();
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('landlord');
   const [landlords, setLandlords] = useState<LandlordProfile[]>([]);
@@ -115,6 +116,60 @@ export default function ContractGenerationScreen() {
     setTemplates(templatesList);
     setClauses(clausesList);
   };
+
+  const applyDuplicateContract = async (source: GeneratedContract) => {
+    const [landlordsList, templatesList, clausesList] = await Promise.all([
+      getLandlords(),
+      getTemplates(),
+      getClauses(),
+    ]);
+
+    const landlord = landlordsList.find((item) => item.id === source.landlordId);
+    const template = templatesList.find((item) => item.id === source.templateId) || {
+      id: source.templateId,
+      name: '',
+      clauseIds: clausesList.map((clause) => clause.id),
+      hasGuarantor: Boolean(source.guarantor),
+      createdAt: new Date(),
+    };
+
+    const next: Partial<ContractGenerationState> = {
+      landlord,
+      property: { id: '', createdAt: new Date(), data: source.property },
+      tenant: source.tenant,
+      guarantor: source.guarantor,
+      hasGuarantor: Boolean(source.guarantor),
+      template,
+      startDate: new Date(source.startDate),
+      endDate: new Date(source.endDate),
+      monthlyRent: source.monthlyRent,
+      dueDay: source.dueDay,
+      contractLocation: source.contractLocation,
+      contractDate: source.contractDate ? new Date(source.contractDate) : new Date(),
+    };
+
+    setLandlords(landlordsList);
+    setTemplates(templatesList);
+    setClauses(clausesList);
+    setHasGuarantorLocal(Boolean(source.guarantor));
+    setGuarantorFormVisible(Boolean(source.guarantor));
+    setContractData(next);
+
+    if (!landlord) {
+      setStep('landlord');
+      return;
+    }
+
+    setFormattedContract(removeClauseTitles(formatContract(next as any, clausesList)));
+    setStep('preview');
+  };
+
+  useEffect(() => {
+    const source = route.params?.duplicateFrom;
+    if (!source) return;
+    navigation.setParams({ duplicateFrom: undefined });
+    applyDuplicateContract(source);
+  }, [route.params?.duplicateFrom]);
 
   const handleLandlordSelect = (landlord: LandlordProfile) => {
     setContractData({ ...contractData, landlord });
@@ -329,12 +384,12 @@ export default function ContractGenerationScreen() {
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Formik
           initialValues={{
-            name: '',
-            nationality: 'Brasileiro(a)',
-            maritalStatus: '',
-            rg: '',
-            cpf: '',
-            birthplace: '',
+            name: contractData.tenant?.name || '',
+            nationality: contractData.tenant?.nationality || 'Brasileiro(a)',
+            maritalStatus: contractData.tenant?.maritalStatus || '',
+            rg: contractData.tenant?.rg || '',
+            cpf: contractData.tenant?.cpf || '',
+            birthplace: contractData.tenant?.birthplace || '',
             guarantorName: contractData.guarantor?.name || '',
             guarantorNationality: contractData.guarantor?.nationality || 'Brasileiro(a)',
             guarantorMaritalStatus: contractData.guarantor?.maritalStatus || '',

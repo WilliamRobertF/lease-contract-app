@@ -5,6 +5,7 @@ export interface PersonData {
     rg: string;
     cpf: string;
     birthplace: string;
+    gender?: 'male' | 'female';
 }
 
 export interface PropertyData {

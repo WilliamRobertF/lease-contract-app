@@ -2,6 +2,7 @@ import { ContractTemplate, Clause } from '../types/contractTypes';
 import { LandlordProfile, PropertyProfile, PersonData } from '../types/contractTypes';
 import { format } from 'date-fns';
 import i18n from '../i18n/i18n';
+import { applyGenderToContract, g } from './genderText';
 
 interface ContractDataForFormat {
   landlord?: LandlordProfile;
@@ -102,16 +103,20 @@ export function formatContract(data: ContractDataForFormat, allClauses: Clause[]
   const headerParts: string[] = [];
   headerParts.push(`São partes neste instrumento:`);
   
+  const landlordGender = data.landlord?.data.gender;
+  const tenantGender = data.tenant?.gender;
+  const guarantorGender = data.guarantor?.gender;
+
   if (values['LANDLORD']) {
-    headerParts.push(`LOCADOR(A): ${values['LANDLORD']}, ${values['LANDLORD_NATIONALITY'] || ''}, ${values['LANDLORD_MARITAL_STATUS'] || ''}, portador(a) do RG nº ${values['LANDLORD_RG'] || ''} e inscrito(a) no CPF/MF nº ${values['LANDLORD_CPF'] || ''}, nascido(a) em ${values['LANDLORD_BIRTHPLACE'] || ''}.`);
+    headerParts.push(`${g(landlordGender, 'LOCADOR', 'LOCADORA', 'LOCADOR(A)')}: ${values['LANDLORD']}, ${values['LANDLORD_NATIONALITY'] || ''}, ${values['LANDLORD_MARITAL_STATUS'] || ''}, ${g(landlordGender, 'portador', 'portadora', 'portador(a)')} do RG nº ${values['LANDLORD_RG'] || ''} e ${g(landlordGender, 'inscrito', 'inscrita', 'inscrito(a)')} no CPF/MF nº ${values['LANDLORD_CPF'] || ''}, ${g(landlordGender, 'nascido', 'nascida', 'nascido(a)')} em ${values['LANDLORD_BIRTHPLACE'] || ''}.`);
   }
 
   if (values['TENANT']) {
-    headerParts.push(`LOCATÁRIO(A): Senhor(a) ${values['TENANT']}, ${values['TENANT_NATIONALITY'] || ''}, ${values['TENANT_MARITAL_STATUS'] || ''}, portador(a) do RG nº ${values['TENANT_RG'] || ''} e inscrito(a) no CPF nº ${values['TENANT_CPF'] || ''}, nascido(a) em ${values['TENANT_BIRTHPLACE'] || ''}.`);
+    headerParts.push(`${g(tenantGender, 'LOCATÁRIO', 'LOCATÁRIA', 'LOCATÁRIO(A)')}: ${g(tenantGender, 'Senhor', 'Senhora', 'Senhor(a)')} ${values['TENANT']}, ${values['TENANT_NATIONALITY'] || ''}, ${values['TENANT_MARITAL_STATUS'] || ''}, ${g(tenantGender, 'portador', 'portadora', 'portador(a)')} do RG nº ${values['TENANT_RG'] || ''} e ${g(tenantGender, 'inscrito', 'inscrita', 'inscrito(a)')} no CPF nº ${values['TENANT_CPF'] || ''}, ${g(tenantGender, 'nascido', 'nascida', 'nascido(a)')} em ${values['TENANT_BIRTHPLACE'] || ''}.`);
   }
 
   if (data.guarantor?.name) {
-    headerParts.push(`FIADOR(A): ${values['GUARANTOR']}, ${values['GUARANTOR_NATIONALITY'] || ''}, portador(a) do RG nº ${values['GUARANTOR_RG'] || ''} e inscrito(a) no CPF nº ${values['GUARANTOR_CPF'] || ''}, nascido(a) em ${values['GUARANTOR_BIRTHPLACE'] || ''}.`);
+    headerParts.push(`${g(guarantorGender, 'FIADOR', 'FIADORA', 'FIADOR(A)')}: ${values['GUARANTOR']}, ${values['GUARANTOR_NATIONALITY'] || ''}, ${g(guarantorGender, 'portador', 'portadora', 'portador(a)')} do RG nº ${values['GUARANTOR_RG'] || ''} e ${g(guarantorGender, 'inscrito', 'inscrita', 'inscrito(a)')} no CPF nº ${values['GUARANTOR_CPF'] || ''}, ${g(guarantorGender, 'nascido', 'nascida', 'nascido(a)')} em ${values['GUARANTOR_BIRTHPLACE'] || ''}.`);
   }
 
   if (data.tenant?.nationality) {
@@ -133,6 +138,11 @@ export function formatContract(data: ContractDataForFormat, allClauses: Clause[]
         // do not aggressively replace bare KEY to avoid accidental replacement, skip re4
       });
       const clauseNumber = numberToPortugueseOrdinal(idx + 1);
+      content = applyGenderToContract(content, {
+        landlord: data.landlord?.data,
+        tenant: data.tenant,
+        guarantor: data.guarantor,
+      });
       return `CLÁUSULA ${clauseNumber}: ${content}`;
     })
     .join('\n\n');

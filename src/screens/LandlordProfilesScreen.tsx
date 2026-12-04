@@ -26,6 +26,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
 import AutocompleteInput from '../components/AutocompleteInput';
 import MaritalStatusPicker from '../components/MaritalStatusPicker';
+import GenderPicker from '../components/GenderPicker';
 import { colors, radius, spacing, typography } from '../theme/theme';
 import {
   NATIONALITIES_PT,
@@ -54,6 +55,7 @@ const initialValues: PersonData = {
   rg: '',
   cpf: '',
   birthplace: '',
+  gender: undefined,
 };
 
 export default function LandlordProfilesScreen() {
@@ -186,7 +188,7 @@ export default function LandlordProfilesScreen() {
               validationSchema={validationSchema}
               onSubmit={handleSave}
             >
-            {({ values, errors, touched, handleChange, handleSubmit }) => (
+            {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
               <View style={styles.formContainer}>
                 <Text style={styles.title}>{t('editLandlordProfile')}</Text>
 
@@ -226,6 +228,14 @@ export default function LandlordProfilesScreen() {
                   {touched.maritalStatus && errors.maritalStatus && (
                     <Text style={styles.errorText}>{errors.maritalStatus}</Text>
                   )}
+                </View>
+
+                <View style={styles.section}>
+                  <Text style={styles.label}>{t('gender')}</Text>
+                  <GenderPicker
+                    value={values.gender}
+                    onValueChange={(value) => setFieldValue('gender', value)}
+                  />
                 </View>
 
                 <View style={styles.section}>

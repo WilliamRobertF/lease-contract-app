@@ -25,6 +25,7 @@ import { getLandlords, getProperties, getTemplates, getClauses, saveGeneratedCon
 import { formatContract, removeClauseTitles } from '../utils/contractFormatter';
 import AutocompleteInput from '../components/AutocompleteInput';
 import MaritalStatusPicker from '../components/MaritalStatusPicker';
+import GenderPicker from '../components/GenderPicker';
 import { colors, radius, spacing, typography } from '../theme/theme';
 import {
   NATIONALITIES_PT,
@@ -388,12 +389,14 @@ export default function ContractGenerationScreen() {
             name: contractData.tenant?.name || '',
             nationality: contractData.tenant?.nationality || 'Brasileiro(a)',
             maritalStatus: contractData.tenant?.maritalStatus || '',
+            gender: contractData.tenant?.gender || '',
             rg: contractData.tenant?.rg || '',
             cpf: contractData.tenant?.cpf || '',
             birthplace: contractData.tenant?.birthplace || '',
             guarantorName: contractData.guarantor?.name || '',
             guarantorNationality: contractData.guarantor?.nationality || 'Brasileiro(a)',
             guarantorMaritalStatus: contractData.guarantor?.maritalStatus || '',
+            guarantorGender: contractData.guarantor?.gender || '',
             guarantorRg: contractData.guarantor?.rg || '',
             guarantorCpf: contractData.guarantor?.cpf || '',
             guarantorBirthplace: contractData.guarantor?.birthplace || '',
@@ -414,6 +417,7 @@ export default function ContractGenerationScreen() {
               name: values.name,
               nationality: values.nationality,
               maritalStatus: values.maritalStatus,
+              gender: (values.gender || undefined) as PersonData['gender'],
               rg: values.rg,
               cpf: values.cpf,
               birthplace: values.birthplace,
@@ -425,6 +429,7 @@ export default function ContractGenerationScreen() {
               rg: values.guarantorRg,
               cpf: values.guarantorCpf,
               maritalStatus: values.guarantorMaritalStatus,
+              gender: (values.guarantorGender || undefined) as PersonData['gender'],
               birthplace: values.guarantorBirthplace,
             } : undefined;
 
@@ -512,6 +517,14 @@ export default function ContractGenerationScreen() {
                   {touched.maritalStatus && errors.maritalStatus && (
                     <Text style={styles.errorText}>{errors.maritalStatus}</Text>
                   )}
+                </View>
+
+                <View style={styles.formField}>
+                  <Text style={styles.label}>{t('gender')}</Text>
+                  <GenderPicker
+                    value={(values.gender || undefined) as PersonData['gender']}
+                    onValueChange={(value) => setFieldValue('gender', value || '')}
+                  />
                 </View>
 
 
@@ -757,6 +770,13 @@ export default function ContractGenerationScreen() {
                       <MaritalStatusPicker
                         value={values.guarantorMaritalStatus}
                         onValueChange={(text) => setFieldValue('guarantorMaritalStatus', text)}
+                      />
+                    </View>
+                    <View style={styles.formField}>
+                      <Text style={styles.label}>{t('gender')}</Text>
+                      <GenderPicker
+                        value={(values.guarantorGender || undefined) as PersonData['gender']}
+                        onValueChange={(value) => setFieldValue('guarantorGender', value || '')}
                       />
                     </View>
                     <View 

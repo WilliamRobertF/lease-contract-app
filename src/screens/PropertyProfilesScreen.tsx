@@ -9,9 +9,9 @@ import {
   FlatList,
   Alert,
   Platform,
-  KeyboardAvoidingView,
   Keyboard,
   Pressable,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Formik } from 'formik';
@@ -170,14 +170,13 @@ export default function PropertyProfilesScreen() {
           onPress={() => Keyboard.dismiss()}
         >
           <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior="padding"
             style={{ flex: 1 }}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           >
           <ScrollView
             ref={scrollViewRef}
             keyboardShouldPersistTaps="always"
-            contentContainerStyle={styles.scrollContentContainer}
+            contentContainerStyle={[styles.scrollContentContainer, { paddingBottom: 120 + insets.bottom }]}
             scrollEventThrottle={16}
           >
             <Formik

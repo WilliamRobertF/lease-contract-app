@@ -367,11 +367,11 @@ export default function ContractGenerationScreen() {
             </TouchableOpacity>
           )}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
         />
       )}
 
-      <View style={styles.fixedBottomButton}>
+      <View style={[styles.fixedBottomButton, { paddingBottom: insets.bottom + spacing.sm }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => setStep('landlord')}>
           <Text style={styles.backButtonText}>{t('back')}</Text>
         </TouchableOpacity>
@@ -692,7 +692,7 @@ export default function ContractGenerationScreen() {
                     <MaterialCommunityIcons
                       name={hasGuarantorLocal ? 'checkbox-marked' : 'checkbox-blank-outline'}
                       size={24}
-                      color={hasGuarantorLocal ? '#1976d2' : '#999'}
+                      color={hasGuarantorLocal ? colors.primary : colors.textMuted}
                     />
                     <Text style={styles.buttonText}>{t('hasGuarantor')}</Text>
                   </TouchableOpacity>
@@ -777,7 +777,7 @@ export default function ContractGenerationScreen() {
                 )}
               </ScrollView>
 
-              <View style={styles.fixedBottomButton}>
+              <View style={[styles.fixedBottomButton, { paddingBottom: insets.bottom + spacing.sm }]}>
                 <TouchableOpacity
                   style={styles.backButton}
                   onPress={() => setStep('property')}
@@ -826,11 +826,11 @@ export default function ContractGenerationScreen() {
             </TouchableOpacity>
           )}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
         />
       )}
 
-      <View style={styles.fixedBottomButton}>
+      <View style={[styles.fixedBottomButton, { paddingBottom: insets.bottom + spacing.sm }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => setStep('tenant')}>
           <Text style={styles.backButtonText}>{t('back')}</Text>
         </TouchableOpacity>
@@ -995,7 +995,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: '#999',
+    color: colors.textMuted,
     marginTop: 12,
     textAlign: 'center',
   },
@@ -1016,12 +1016,11 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 0,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: colors.border,
   },
   itemContent: {
     flex: 1,
@@ -1029,11 +1028,11 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   itemDetail: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     marginTop: 4,
   },
   formContainer: {
@@ -1043,40 +1042,40 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#666',
-    marginBottom: 6,
+    ...typography.label,
+    marginBottom: spacing.xs,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
     fontSize: 14,
-    color: '#333',
+    color: colors.text,
+    backgroundColor: colors.surface,
   },
   inputError: {
-    borderColor: '#d32f2f',
+    borderColor: colors.danger,
   },
   errorText: {
     fontSize: 12,
-    color: '#d32f2f',
-    marginTop: 4,
+    color: colors.danger,
+    marginTop: spacing.xs,
   },
   dateButton: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.surface,
   },
   dateButtonText: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text,
     marginLeft: 8,
   },
   previewContent: {
@@ -1104,21 +1103,21 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border,
   },
   previewLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#999',
+    color: colors.textMuted,
     marginBottom: 6,
   },
   previewValue: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text,
     fontWeight: '500',
   },
   clausePreview: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 6,
     padding: 8,
     marginTop: 4,
@@ -1126,7 +1125,7 @@ const styles = StyleSheet.create({
   clauseTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   formattedContainer: {
     backgroundColor: colors.surface,
@@ -1165,7 +1164,7 @@ const styles = StyleSheet.create({
   exportButton: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#d32f2f',
+    backgroundColor: colors.danger,
     borderRadius: 6,
     paddingVertical: 12,
     alignItems: 'center',
@@ -1195,12 +1194,12 @@ const styles = StyleSheet.create({
   completeTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#333',
+    color: colors.text,
     marginTop: 16,
   },
   completeMessage: {
     fontSize: 14,
-    color: '#999',
+    color: colors.textMuted,
     marginTop: 8,
     textAlign: 'center',
   },
@@ -1210,7 +1209,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     marginBottom: 12,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 6,
     gap: 8,
   },
@@ -1220,17 +1219,17 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#333',
+    color: colors.text,
   },
   separatorContainer: {
     marginTop: 16,
     marginBottom: 8,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: colors.border,
     paddingTop: 16,
   },
   guarantorFormContainer: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 8,
     padding: 12,
     marginBottom: 12,
@@ -1239,7 +1238,7 @@ const styles = StyleSheet.create({
   guarantorFormTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 12,
   },
   submitButtonDisabled: {

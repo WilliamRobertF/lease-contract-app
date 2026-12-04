@@ -4,7 +4,7 @@ export const DEFAULT_CLAUSES: Clause[] = [
   {
     id: 'clause-1',
     title: 'Objeto da Locação',
-    content: `O objeto da presente locação é de uma ${"{PROPERTY}"}, localizado na Rua ${"{STREET}"} nº ${"{NUMBER}"}, ${"{CITY}"}, CEP: ${"{ZIPCODE}"}, Bairro ${"{NEIGHBORHOOD}"}.`,
+    content: `O objeto da presente locação é de um(a) ${"{PROPERTY}"}, localizado(a) na Rua ${"{STREET}"} nº ${"{NUMBER}"}, ${"{CITY}"}, CEP: ${"{ZIPCODE}"}, Bairro ${"{NEIGHBORHOOD}"}.`,
   },
   {
     id: 'clause-2',

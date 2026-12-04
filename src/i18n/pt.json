@@ -144,6 +144,7 @@
   "exportData": "Exportar Dados",
   "importData": "Importar Dados",
   "exportDescription": "Salvar cópia de segurança",
+  "backupNotEncrypted": "O arquivo de backup contém dados pessoais, como RG e CPF, e não é criptografado. Guarde-o em local seguro.",
   "exportSuccess": "Dados exportados com sucesso!",
   "importDescription": "Restaurar dados de arquivo",
   "shareNotAvailable": "Compartilhamento não está disponível neste dispositivo",

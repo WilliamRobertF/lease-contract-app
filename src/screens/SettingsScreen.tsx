@@ -248,6 +248,10 @@ export default function SettingsScreen() {
                 description={t('exportDescription')}
                 onPress={handleExport}
               />
+              <View style={styles.privacyWarning}>
+                <MaterialCommunityIcons name="shield-alert-outline" size={18} color="#8a6d3b" />
+                <Text style={styles.privacyWarningText}>{t('backupNotEncrypted')}</Text>
+              </View>
               <SettingItem
                 icon="update"
                 title={t('checkForUpdates')}
@@ -374,6 +378,24 @@ const styles = StyleSheet.create({
   languageTextActive: {
     color: '#1976d2',
     fontWeight: '600',
+  },
+  privacyWarning: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#fffbea',
+    borderWidth: 1,
+    borderColor: '#f0e0a8',
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginBottom: 10,
+    gap: 8,
+  },
+  privacyWarningText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#8a6d3b',
   },
 });
 

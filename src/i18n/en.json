@@ -144,6 +144,7 @@
   "exportData": "Export Data",
   "importData": "Import Data",
   "exportDescription": "Save backup copy",
+  "backupNotEncrypted": "The backup file contains personal data such as RG and CPF and is not encrypted. Keep it in a safe place.",
   "exportSuccess": "Data exported successfully!",
   "importDescription": "Restore data from file",
   "shareNotAvailable": "Sharing is not available on this device",

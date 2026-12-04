@@ -30,6 +30,8 @@ interface BackupData {
 }
 
 export const exportData = async (t: (key: string) => string): Promise<boolean> => {
+  let filePath: string | null = null;
+
   try {
     const landlords = await getLandlords();
     const properties = await getProperties();
@@ -49,7 +51,7 @@ export const exportData = async (t: (key: string) => string): Promise<boolean> =
 
     const jsonString = JSON.stringify(backupData, null, 2);
     const fileName = `lease_contract_backup_${new Date().toISOString().split('T')[0]}.json`;
-    const filePath = `${FileSystem.cacheDirectory}${fileName}`;
+    filePath = `${FileSystem.cacheDirectory}${fileName}`;
 
     await FileSystem.writeAsStringAsync(filePath, jsonString, {
       encoding: 'utf8',
@@ -66,6 +68,14 @@ export const exportData = async (t: (key: string) => string): Promise<boolean> =
     console.error('Error exporting data:', error);
     Alert.alert(t('error'), t('exportError'));
     return false;
+  } finally {
+    if (filePath) {
+      try {
+        await FileSystem.deleteAsync(filePath, { idempotent: true });
+      } catch (error) {
+        console.error('Error deleting backup file:', error);
+      }
+    }
   }
 };
 

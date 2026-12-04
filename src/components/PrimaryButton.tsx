@@ -7,6 +7,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { colors, radius, shadow, spacing } from '../theme/theme';
 
 interface PrimaryButtonProps {
   label: string;
@@ -28,10 +29,10 @@ export default function PrimaryButton({
   disabled = false,
 }: PrimaryButtonProps) {
   const colorMap = {
-    primary: '#1976d2',
-    success: '#4caf50',
-    warning: '#ff9800',
-    danger: '#f44336',
+    primary: colors.primary,
+    success: colors.success,
+    warning: colors.warning,
+    danger: colors.danger,
   };
 
   const buttonColor = colorMap[color];
@@ -40,39 +41,44 @@ export default function PrimaryButton({
     <TouchableOpacity
       style={[
         styles.button,
-        { backgroundColor: buttonColor, opacity: disabled ? 0.6 : 1 },
+        { backgroundColor: buttonColor, opacity: disabled ? 0.5 : 1 },
         style,
       ]}
       onPress={onPress}
       disabled={disabled}
+      activeOpacity={0.85}
     >
-      <Text style={[styles.buttonText, textStyle]}>
-        {icon && (
-          <MaterialCommunityIcons
-            name={icon as any}
-            size={18}
-            color="#fff"
-            style={{ marginRight: 8 }}
-          />
-        )}
-        {label}
-      </Text>
+      {icon && (
+        <MaterialCommunityIcons
+          name={icon as any}
+          size={18}
+          color={colors.white}
+          style={styles.icon}
+        />
+      )}
+      <Text style={[styles.buttonText, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    ...shadow.card,
+  },
+  icon: {
+    marginRight: spacing.sm,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 14,
+    color: colors.white,
+    fontSize: 15,
     fontWeight: '600',
+    letterSpacing: 0.1,
   },
 });

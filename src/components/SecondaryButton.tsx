@@ -7,6 +7,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { colors, radius, spacing } from '../theme/theme';
 
 interface SecondaryButtonProps {
   label: string;
@@ -28,8 +29,8 @@ export default function SecondaryButton({
   disabled = false,
 }: SecondaryButtonProps) {
   const colorMap = {
-    primary: '#1976d2',
-    danger: '#f44336',
+    primary: colors.primary,
+    danger: colors.danger,
   };
 
   const buttonColor = colorMap[color];
@@ -38,40 +39,44 @@ export default function SecondaryButton({
     <TouchableOpacity
       style={[
         styles.button,
-        { borderColor: buttonColor, opacity: disabled ? 0.6 : 1 },
+        { borderColor: buttonColor, opacity: disabled ? 0.5 : 1 },
         style,
       ]}
       onPress={onPress}
       disabled={disabled}
+      activeOpacity={0.7}
     >
-      <Text style={[styles.buttonText, { color: buttonColor }, textStyle]}>
-        {icon && (
-          <MaterialCommunityIcons
-            name={icon as any}
-            size={18}
-            color={buttonColor}
-            style={{ marginRight: 8 }}
-          />
-        )}
-        {label}
-      </Text>
+      {icon && (
+        <MaterialCommunityIcons
+          name={icon as any}
+          size={18}
+          color={buttonColor}
+          style={styles.icon}
+        />
+      )}
+      <Text style={[styles.buttonText, { color: buttonColor }, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
-    borderWidth: 2,
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
-    backgroundColor: 'transparent',
+    backgroundColor: colors.surface,
+  },
+  icon: {
+    marginRight: spacing.sm,
   },
   buttonText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
+    letterSpacing: 0.1,
   },
 });

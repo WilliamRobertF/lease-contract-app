@@ -2,7 +2,7 @@
   "expo": {
     "name": "lease-contract-app",
     "slug": "lease-contract-app",
-    "version": "1.0.2",
+    "version": "0.9.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -39,7 +39,7 @@
       "url": "https://u.expo.dev/df889a20-13f6-4c1d-8930-ea2a350da29d"
     },
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "plugins": [
       "@react-native-community/datetimepicker",

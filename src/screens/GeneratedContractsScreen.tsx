@@ -55,7 +55,7 @@ export default function GeneratedContractsScreen() {
         const landlord = landlords.find(l => l.id === contract.landlordId);
         
         if (!landlord) {
-          setFormattedText('Landlord not found');
+          setFormattedText(t('landlordNotFound'));
           return;
         }
 
@@ -86,7 +86,7 @@ export default function GeneratedContractsScreen() {
       }
     } catch (error) {
       console.error('Error formatting contract:', error);
-      setFormattedText('Error loading contract');
+      setFormattedText(t('contractLoadError'));
     } finally {
       setLoading(false);
     }
@@ -232,7 +232,7 @@ export default function GeneratedContractsScreen() {
 
             {loading ? (
               <View style={styles.loadingContainer}>
-                <Text style={styles.loadingText}>Loading contract...</Text>
+                <Text style={styles.loadingText}>{t('loadingContract')}</Text>
               </View>
             ) : (
               <ScrollView 
@@ -261,7 +261,7 @@ export default function GeneratedContractsScreen() {
                 onPress={() => handleDeleteContract(selectedContract.id)}
               >
                 <MaterialCommunityIcons name="trash-can" size={20} color="#fff" />
-                <Text style={styles.deleteModalButtonText}>Delete Contract</Text>
+                <Text style={styles.deleteModalButtonText}>{t('deleteContract')}</Text>
               </TouchableOpacity>
             )}
           </SafeAreaView>

@@ -1,7 +1,7 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import * as FileSystem from "expo-file-system/legacy";
-import { Alert } from "react-native";
+import { Alert, Platform } from "react-native";
 import { format } from "date-fns";
 import { enUS, ptBR } from "date-fns/locale";
 import i18n from "../i18n/i18n";
@@ -44,6 +44,64 @@ export async function exportToPDF(
         await FileSystem.deleteAsync(sharedUri, { idempotent: true });
       } catch (error) {
         console.error("Error deleting exported PDF:", error);
+      }
+    }
+  }
+}
+
+export async function savePDFToFolder(
+  htmlContent: string,
+  fileName: string = "contract.pdf",
+  contractData?: any
+): Promise<boolean> {
+  let tempUri: string | null = null;
+
+  try {
+    if (Platform.OS !== "android") {
+      return false;
+    }
+
+    const htmlString = generateContractHTML(htmlContent, contractData);
+
+    const { uri } = await Print.printToFileAsync({
+      html: htmlString,
+      width: 612,
+      height: 842,
+      margins: { top: 40, bottom: 40, left: 40, right: 40 },
+    });
+    tempUri = uri;
+
+    const permissions =
+      await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+
+    if (!permissions.granted) {
+      return false;
+    }
+
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    const safeName = fileName.replace(/\.pdf$/i, "").replace(/[^\w.-]+/g, "_");
+    const targetUri = await FileSystem.StorageAccessFramework.createFileAsync(
+      permissions.directoryUri,
+      safeName,
+      "application/pdf"
+    );
+
+    await FileSystem.writeAsStringAsync(targetUri, base64, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+
+    return true;
+  } catch (error) {
+    console.error("Error saving PDF:", error);
+    return false;
+  } finally {
+    if (tempUri) {
+      try {
+        await FileSystem.deleteAsync(tempUri, { idempotent: true });
+      } catch (error) {
+        console.error("Error deleting temporary PDF:", error);
       }
     }
   }

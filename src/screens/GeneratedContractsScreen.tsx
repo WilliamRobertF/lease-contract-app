@@ -19,7 +19,7 @@ import { GeneratedContract } from '../types/contractTypes';
 import { NavigationProp } from '../types/navigationTypes';
 import { getGeneratedContracts, deleteGeneratedContract, getClauses, getLandlords, getTemplates } from '../utils/storageManager';
 import { formatContract, removeClauseTitles } from '../utils/contractFormatter';
-import { exportToPDF } from '../utils/pdfExporter';
+import { exportToPDF, savePDFToFolder } from '../utils/pdfExporter';
 import { colors, radius, spacing } from '../theme/theme';
 
 export default function GeneratedContractsScreen() {
@@ -142,13 +142,28 @@ export default function GeneratedContractsScreen() {
     navigation.navigate('ContractGeneration', { duplicateFrom: contract });
   };
 
+  const buildPdfFileName = () =>
+    `contrato_${selectedContract?.tenant.name}_${formatDate(new Date(), 'dd_MM_yyyy')}.pdf`;
+
   const handleExportPDF = async () => {
     try {
-      const fileName = `contrato_${selectedContract?.tenant.name}_${formatDate(new Date(), 'dd_MM_yyyy')}.pdf`;
-      await exportToPDF(formattedText, fileName, selectedContract);
+      await exportToPDF(formattedText, buildPdfFileName(), selectedContract);
     } catch (error) {
       Alert.alert('Error', 'Failed to export PDF');
       console.error('Error exporting PDF:', error);
+    }
+  };
+
+  const handleSavePDF = async () => {
+    try {
+      const saved = await savePDFToFolder(formattedText, buildPdfFileName(), selectedContract);
+      Alert.alert(
+        saved ? t('success') : t('error'),
+        saved ? t('pdfSaved') : t('pdfSaveError')
+      );
+    } catch (error) {
+      Alert.alert(t('error'), t('pdfSaveError'));
+      console.error('Error saving PDF:', error);
     }
   };
 
@@ -298,10 +313,16 @@ export default function GeneratedContractsScreen() {
               <Text style={styles.modalTitle}>{t('contractPreview')}</Text>
               <View style={styles.headerRightButtons}>
                 <TouchableOpacity
+                  onPress={handleSavePDF}
+                  style={styles.modalButton}
+                >
+                  <MaterialCommunityIcons name="download" size={24} color={colors.primary} />
+                </TouchableOpacity>
+                <TouchableOpacity
                   onPress={handleExportPDF}
                   style={styles.modalButton}
                 >
-                  <MaterialCommunityIcons name="file-pdf-box" size={24} color="#d32f2f" />
+                  <MaterialCommunityIcons name="file-pdf-box" size={24} color={colors.danger} />
                 </TouchableOpacity>
               </View>
             </View>

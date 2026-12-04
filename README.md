@@ -1,41 +1,32 @@
 # Lease Contract App
 
-A React Native mobile application for creating and managing residential lease agreements in Brazil, designed to work 100% locally and offline.
+A mobile app for writing residential lease contracts in Brazil. It runs entirely on the phone, with no account and no server.
 
-## 📱 About
+I built it to solve a real problem and to learn React Native and Expo along the way. It's open source under the MIT license, so use it, change it or learn from it however you like.
 
-This project was created to solve a real-world problem and serves as a learning and study project. The app enables users to generate, customize, and manage lease contracts directly on their mobile devices without requiring internet connectivity.
+## What it does
 
-## ✨ Features
+You save landlord profiles and property details once, pick a contract template, fill in the tenant and guarantor information, and export the result as a PDF. Clauses have their own screen, and every generated contract stays in a list on the device. You can also export and import all your data as a backup.
 
-- Create and manage landlord profiles
-- Register property details
-- Generate customizable lease contracts with templates
-- Support for guarantor information
-- PDF export for contracts
-- Bilingual support (Portuguese/English)
-- All data stored locally (AsyncStorage)
+The interface is available in Portuguese and English.
 
-## 🎯 Purpose
+## Privacy
 
-- **Problem Solver**: Simplifies the creation of residential lease agreements
-- **Learning Project**: Built as a hands-on study of React Native and Expo
-- **Open Source**: Free for anyone to use, modify, and learn from
+Everything is stored locally with AsyncStorage. Nothing is sent to a server, and the app works without an internet connection.
 
-## 🔒 Privacy First
+## Running it
 
-The app is designed to run **100% locally and offline**:
-- All data stays on your device
-- No internet connection required
-- No external servers or cloud storage
-- Complete privacy and control over your documents
+```
+npm install
+npm start
+```
 
-## 🚀 Tech Stack
+This opens the Expo dev server. To build and run the native app, use `npm run android` or `npm run ios` (you'll need Android Studio or Xcode set up).
 
-- React Native
-- Expo SDK
-- TypeScript
+## Stack
 
-## 📄 License
+React Native with Expo (SDK 54) and TypeScript. Forms use Formik and Yup, navigation uses React Navigation, translations use i18next, and the PDFs are generated with expo-print.
 
-MIT License - Feel free to use this project for learning and practical purposes.
+## License
+
+MIT. See the LICENSE file.

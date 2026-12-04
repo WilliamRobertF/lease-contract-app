@@ -156,7 +156,7 @@ export default function SettingsScreen() {
           <SettingItem
             icon={showLanguageSelector ? "chevron-up" : "chevron-down"}
             title={t('changeLanguage')}
-            description={`${t('english')} / ${t('portuguese')}`}
+            description={`${t('english')} / ${t('portuguese')} / ${t('spanish')}`}
             onPress={() => setShowLanguageSelector(!showLanguageSelector)}
             hideChevron={true}
           />
@@ -208,6 +208,30 @@ export default function SettingsScreen() {
                   ]}
                 >
                   {t('portuguese')}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.languageOption,
+                  i18n.language === 'es' && styles.languageOptionActive,
+                ]}
+                onPress={() => {
+                  saveLanguage('es');
+                }}
+              >
+                <MaterialCommunityIcons
+                  name={i18n.language === 'es' ? 'check-circle' : 'circle-outline'}
+                  size={20}
+                  color={i18n.language === 'es' ? colors.primary : colors.textMuted}
+                />
+                <Text
+                  style={[
+                    styles.languageText,
+                    i18n.language === 'es' && styles.languageTextActive,
+                  ]}
+                >
+                  {t('spanish')}
                 </Text>
               </TouchableOpacity>
             </View>

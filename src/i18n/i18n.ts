@@ -3,21 +3,33 @@ import { initReactI18next } from "react-i18next";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import en from "./en.json";
 import pt from "./pt.json";
+import es from "./es.json";
 
 const resources = {
   en: { translation: en },
   pt: { translation: pt },
+  es: { translation: es },
 };
 
 const LANGUAGE_STORAGE_KEY = '@lease_app_language';
+const SUPPORTED_LANGUAGES = ['pt', 'en', 'es'];
 
 let deviceLanguage = 'pt';
+
+const applyLanguage = async (language: string) => {
+  const normalized = SUPPORTED_LANGUAGES.includes(language) ? language : 'pt';
+  deviceLanguage = normalized;
+
+  if (i18n.language !== normalized) {
+    await i18n.changeLanguage(normalized);
+  }
+};
 
 const initializeLanguage = async () => {
   try {
     const savedLanguage = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
     if (savedLanguage) {
-      deviceLanguage = savedLanguage;
+      await applyLanguage(savedLanguage);
       return;
     }
   } catch (error) {
@@ -28,10 +40,10 @@ const initializeLanguage = async () => {
     const navLang = (typeof navigator !== 'undefined' && (navigator as any).language) ||
       (typeof Intl !== 'undefined' && Intl?.DateTimeFormat()?.resolvedOptions()?.locale);
     if (navLang) {
-      deviceLanguage = String(navLang).split('-')[0];
+      await applyLanguage(String(navLang).split('-')[0]);
     }
   } catch {
-    deviceLanguage = 'pt';
+    await applyLanguage('pt');
   }
 };
 

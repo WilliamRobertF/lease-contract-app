@@ -32,8 +32,10 @@ import { colors, radius, spacing, typography } from '../theme/theme';
 import {
   NATIONALITIES_PT,
   NATIONALITIES_EN,
+  NATIONALITIES_ES,
   ALL_BIRTHPLACES_PT,
   ALL_BIRTHPLACES_EN,
+  ALL_BIRTHPLACES_ES,
 } from '../utils/constants';
 
 function generateId(): string {
@@ -72,8 +74,18 @@ export default function LandlordProfilesScreen() {
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [focusedInputOffset, setFocusedInputOffset] = useState(0);
 
-  const nationalities = i18n.language === 'pt' ? NATIONALITIES_PT : NATIONALITIES_EN;
-  const birthplaces = i18n.language === 'pt' ? ALL_BIRTHPLACES_PT : ALL_BIRTHPLACES_EN;
+  const nationalities =
+    i18n.language === 'pt'
+      ? NATIONALITIES_PT
+      : i18n.language === 'es'
+        ? NATIONALITIES_ES
+        : NATIONALITIES_EN;
+  const birthplaces =
+    i18n.language === 'pt'
+      ? ALL_BIRTHPLACES_PT
+      : i18n.language === 'es'
+        ? ALL_BIRTHPLACES_ES
+        : ALL_BIRTHPLACES_EN;
 
   useEffect(() => {
     let keyboardShowListener: any;

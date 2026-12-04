@@ -3,7 +3,7 @@ import * as Sharing from "expo-sharing";
 import { Directory, File } from "expo-file-system";
 import { Alert, Platform } from "react-native";
 import { format } from "date-fns";
-import { enUS, ptBR } from "date-fns/locale";
+import { enUS, es as esLocale, ptBR } from "date-fns/locale";
 import i18n from "../i18n/i18n";
 
 const pdfOptions = {
@@ -151,7 +151,8 @@ function generateContractHTML(
     ? new Date()
     : contractDateValue;
   const contractDateFormatted = format(contractDate, "PPP", {
-    locale: i18n.language === "pt" ? ptBR : enUS,
+    locale:
+      i18n.language === "pt" ? ptBR : i18n.language === "es" ? esLocale : enUS,
   });
   const propertyDescription = contractData?.property?.data?.description || "";
 

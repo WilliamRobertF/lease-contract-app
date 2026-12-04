@@ -293,7 +293,7 @@ export default function PropertyProfilesScreen() {
                     sectionY.current['city'] = e.nativeEvent.layout.y;
                   }}
                 >
-                  <Text style={styles.label}>{t('city')} e Estado</Text>
+                  <Text style={styles.label}>{t('cityAndState')}</Text>
                   <AutocompleteInput
                     value={cityStateValue}
                     onChangeText={(text) => {

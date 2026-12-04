@@ -8,7 +8,7 @@ I built it to solve a real problem and to learn React Native and Expo along the 
 
 You save landlord profiles and property details once, pick a contract template, fill in the tenant and guarantor information, and export the result as a PDF. Clauses have their own screen, and every generated contract stays in a list on the device. You can also export and import all your data as a backup.
 
-The interface is available in Portuguese and English.
+The interface is available in Portuguese, English and Spanish.
 
 ## Privacy
 

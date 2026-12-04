@@ -8,6 +8,7 @@ import {
   FlatList,
   Alert,
   Modal,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -28,6 +29,22 @@ export default function GeneratedContractsScreen() {
   const [selectedContract, setSelectedContract] = useState<GeneratedContract | null>(null);
   const [formattedText, setFormattedText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+
+  const filteredContracts = contracts.filter((contract) => {
+    const term = search.trim().toLowerCase();
+    const matchesSearch =
+      term.length === 0 ||
+      contract.tenant.name.toLowerCase().includes(term) ||
+      contract.property.description.toLowerCase().includes(term);
+
+    if (!matchesSearch) return false;
+    if (statusFilter === 'all') return true;
+
+    const isActive = new Date(contract.endDate) > new Date();
+    return statusFilter === 'active' ? isActive : !isActive;
+  });
 
   useFocusEffect(
     React.useCallback(() => {
@@ -191,17 +208,69 @@ export default function GeneratedContractsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
+      {contracts.length > 0 && (
+        <View style={styles.filters}>
+          <View style={styles.searchBox}>
+            <MaterialCommunityIcons name="magnify" size={20} color={colors.textMuted} />
+            <TextInput
+              style={styles.searchInput}
+              value={search}
+              onChangeText={setSearch}
+              placeholder={t('searchPlaceholder')}
+              placeholderTextColor={colors.textFaint}
+            />
+            {search.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setSearch('')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <MaterialCommunityIcons name="close-circle" size={18} color={colors.textFaint} />
+              </TouchableOpacity>
+            )}
+          </View>
+
+          <View style={styles.filterRow}>
+            {[
+              { key: 'all' as const, label: t('all') },
+              { key: 'active' as const, label: t('activeContracts') },
+              { key: 'inactive' as const, label: t('inactiveContract') },
+            ].map((option) => {
+              const isSelected = statusFilter === option.key;
+              return (
+                <TouchableOpacity
+                  key={option.key}
+                  style={[styles.filterChip, isSelected && styles.filterChipActive]}
+                  onPress={() => setStatusFilter(option.key)}
+                >
+                  <Text
+                    style={[styles.filterChipText, isSelected && styles.filterChipTextActive]}
+                  >
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
       {contracts.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <MaterialCommunityIcons name="file-document-outline" size={48} color="#ccc" />
+          <MaterialCommunityIcons name="file-document-outline" size={48} color={colors.textFaint} />
           <Text style={styles.emptyText}>{t('noContracts')}</Text>
+        </View>
+      ) : filteredContracts.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <MaterialCommunityIcons name="file-search-outline" size={48} color={colors.textFaint} />
+          <Text style={styles.emptyText}>{t('noResults')}</Text>
         </View>
       ) : (
         <FlatList
-          data={contracts}
+          data={filteredContracts}
           renderItem={renderContractItem}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
+          keyboardShouldPersistTaps="handled"
         />
       )}
 
@@ -285,9 +354,55 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   listContent: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    gap: spacing.md,
+  },
+  filters: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    gap: spacing.md,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.text,
+    paddingVertical: spacing.xs,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  filterChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  filterChipActive: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+  filterChipTextActive: {
+    color: colors.primary,
   },
   contractCardWrapper: {
     flexDirection: 'row',

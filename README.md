@@ -12,7 +12,7 @@ The interface is available in Portuguese, English and Spanish.
 
 ## Privacy
 
-Everything is stored locally with AsyncStorage. Nothing is sent to a server, and the app works without an internet connection.
+Everything is stored locally with AsyncStorage. The only external request is the ZIP code lookup: when you type the ZIP in the property form, only the ZIP is sent to ViaCEP to return street, neighborhood, city and state. If the lookup fails or you are offline, you type the address manually. Nothing else is sent to a server.
 
 ## Running it
 

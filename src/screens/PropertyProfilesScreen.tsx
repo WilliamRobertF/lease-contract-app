@@ -19,6 +19,7 @@ import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
 import { useTourTarget } from '../context/TourContext';
 import { useKeyboardVisible, useSafeBottomInset } from '../hooks/useKeyboardVisible';
+import { lookupCep } from '../utils/cepService';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PropertyProfile, PropertyData } from '../types/contractTypes';
@@ -65,7 +66,9 @@ export default function PropertyProfilesScreen() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingData, setEditingData] = useState<PropertyData | null>(null);
   const [cityStateValue, setCityStateValue] = useState('');
+  const [cepStatus, setCepStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const lastCepLookup = useRef('');
   const keyboardVisible = useKeyboardVisible();
   const sectionY = useRef<{ [key: string]: number }>({});
 
@@ -77,6 +80,42 @@ export default function PropertyProfilesScreen() {
         animated: true,
       });
     }, 100);
+  };
+
+  const handleZipCodeChange = async (
+    text: string,
+    values: PropertyData,
+    setFieldValue: (field: string, value: string) => void
+  ) => {
+    setFieldValue('zipCode', text);
+
+    const digits = text.replace(/\D/g, '');
+    if (digits.length !== 8 || lastCepLookup.current === digits) {
+      return;
+    }
+
+    lastCepLookup.current = digits;
+    setCepStatus('loading');
+
+    const address = await lookupCep(digits);
+    if (!address) {
+      setCepStatus('failed');
+      return;
+    }
+
+    setCepStatus('idle');
+
+    if (!values.street.trim() && address.street) {
+      setFieldValue('street', address.street);
+    }
+    if (!values.neighborhood.trim() && address.neighborhood) {
+      setFieldValue('neighborhood', address.neighborhood);
+    }
+    if (!values.city?.trim() && address.city) {
+      setCityStateValue(`${address.city}, ${address.state}`);
+      setFieldValue('city', address.city);
+      setFieldValue('state', address.state);
+    }
   };
 
 
@@ -263,11 +302,18 @@ export default function PropertyProfilesScreen() {
                       style={styles.input}
                       placeholder={t('zipCode')}
                       value={values.zipCode}
-                      onChangeText={handleChange('zipCode')}
+                      onChangeText={(text) => handleZipCodeChange(text, values, setFieldValue)}
                       onFocus={() => handleFocus('zipCode')}
+                      keyboardType="numeric"
                     />
                     {touched.zipCode && errors.zipCode && (
                       <Text style={styles.errorText}>{errors.zipCode}</Text>
+                    )}
+                    {cepStatus === 'loading' && (
+                      <Text style={styles.hintText}>{t('cepLookingUp')}</Text>
+                    )}
+                    {cepStatus === 'failed' && (
+                      <Text style={styles.hintText}>{t('cepLookupFailed')}</Text>
                     )}
                   </View>
                 </View>
@@ -448,6 +494,10 @@ const styles = StyleSheet.create({
   errorText: {
     color: colors.danger,
     fontSize: 12,
+  },
+  hintText: {
+    fontSize: 12,
+    color: colors.textMuted,
   },
   addButtonContainer: {
     paddingHorizontal: spacing.lg,

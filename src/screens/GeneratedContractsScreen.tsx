@@ -156,11 +156,13 @@ export default function GeneratedContractsScreen() {
 
   const handleSavePDF = async () => {
     try {
-      const saved = await savePDFToFolder(formattedText, buildPdfFileName(), selectedContract);
-      Alert.alert(
-        saved ? t('success') : t('error'),
-        saved ? t('pdfSaved') : t('pdfSaveError')
-      );
+      const result = await savePDFToFolder(formattedText, buildPdfFileName(), selectedContract);
+
+      if (result === 'saved') {
+        Alert.alert(t('success'), t('pdfSaved'));
+      } else if (result === 'failed') {
+        Alert.alert(t('error'), t('pdfSaveError'));
+      }
     } catch (error) {
       Alert.alert(t('error'), t('pdfSaveError'));
       console.error('Error saving PDF:', error);

@@ -1,50 +1,67 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import * as FileSystem from "expo-file-system/legacy";
+import { Directory, File } from "expo-file-system";
 import { Alert, Platform } from "react-native";
 import { format } from "date-fns";
 import { enUS, ptBR } from "date-fns/locale";
 import i18n from "../i18n/i18n";
+
+const pdfOptions = {
+  width: 612,
+  height: 842,
+  margins: { top: 40, bottom: 40, left: 40, right: 40 },
+};
+
+export type SavePDFResult = 'saved' | 'shared' | 'failed';
+
+function safeName(fileName: string): string {
+  return fileName.replace(/\.pdf$/i, "").replace(/[^\w.-]+/g, "_");
+}
 
 export async function exportToPDF(
   htmlContent: string,
   fileName: string = "contract.pdf",
   contractData?: any
 ) {
-  let sharedUri: string | null = null;
+  let sharedFile: File | null = null;
 
   try {
     const htmlString = generateContractHTML(htmlContent, contractData);
 
     // A4 size in pixels: 210mm x 297mm = 612px x 842px (at 72 DPI)
-    const { uri } = await Print.printToFileAsync({
-      html: htmlString,
-      width: 612,
-      height: 842,
-      margins: { top: 40, bottom: 40, left: 40, right: 40 },
-    });
+    const { uri } = await Print.printToFileAsync({ html: htmlString, ...pdfOptions });
 
-    sharedUri = await moveToReadableName(uri, fileName);
+    sharedFile = new File(uri);
+
+    try {
+      sharedFile.rename(`${safeName(fileName)}.pdf`);
+    } catch (error) {
+      console.error("Error renaming exported PDF:", error);
+    }
 
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(sharedUri, {
+      await Sharing.shareAsync(sharedFile.uri, {
         mimeType: "application/pdf",
         dialogTitle: `Salvar ou compartilhar ${fileName}`,
         UTI: "com.adobe.pdf",
       });
     } else {
-      Alert.alert("Sucesso", `Contrato salvo em: ${sharedUri}`);
+      Alert.alert("Sucesso", `Contrato salvo em: ${sharedFile.uri}`);
     }
   } catch (error) {
     console.error("Error exporting to PDF:", error);
-    Alert.alert("Erro", "Falha ao gerar PDF");
+
+    try {
+      await Print.printAsync({ html: generateContractHTML(htmlContent, contractData) });
+    } catch (printError) {
+      console.error("Error opening the print dialog:", printError);
+      Alert.alert("Erro", "Falha ao gerar PDF");
+    }
   } finally {
-    if (sharedUri) {
-      try {
-        await FileSystem.deleteAsync(sharedUri, { idempotent: true });
-      } catch (error) {
-        console.error("Error deleting exported PDF:", error);
-      }
+    try {
+      sharedFile?.delete();
+    } catch (error) {
+      console.error("Error deleting exported PDF:", error);
     }
   }
 }
@@ -53,70 +70,49 @@ export async function savePDFToFolder(
   htmlContent: string,
   fileName: string = "contract.pdf",
   contractData?: any
-): Promise<boolean> {
-  let tempUri: string | null = null;
+): Promise<SavePDFResult> {
+  let printedFile: File | null = null;
 
   try {
     if (Platform.OS !== "android") {
-      return false;
+      return "failed";
     }
 
     const htmlString = generateContractHTML(htmlContent, contractData);
+    const { uri } = await Print.printToFileAsync({ html: htmlString, ...pdfOptions });
+    printedFile = new File(uri);
 
-    const { uri } = await Print.printToFileAsync({
-      html: htmlString,
-      width: 612,
-      height: 842,
-      margins: { top: 40, bottom: 40, left: 40, right: 40 },
-    });
-    tempUri = uri;
+    const pdfBytes = await printedFile.bytes();
+    const directory = await Directory.pickDirectoryAsync();
+    const target = directory.createFile(safeName(fileName), "application/pdf");
+    await target.write(pdfBytes);
 
-    const permissions =
-      await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
-
-    if (!permissions.granted) {
-      return false;
-    }
-
-    const base64 = await FileSystem.readAsStringAsync(uri, {
-      encoding: FileSystem.EncodingType.Base64,
-    });
-    const safeName = fileName.replace(/\.pdf$/i, "").replace(/[^\w.-]+/g, "_");
-    const targetUri = await FileSystem.StorageAccessFramework.createFileAsync(
-      permissions.directoryUri,
-      safeName,
-      "application/pdf"
-    );
-
-    await FileSystem.writeAsStringAsync(targetUri, base64, {
-      encoding: FileSystem.EncodingType.Base64,
-    });
-
-    return true;
+    return "saved";
   } catch (error) {
     console.error("Error saving PDF:", error);
-    return false;
-  } finally {
-    if (tempUri) {
+
+    if (printedFile) {
       try {
-        await FileSystem.deleteAsync(tempUri, { idempotent: true });
-      } catch (error) {
-        console.error("Error deleting temporary PDF:", error);
+        if (await Sharing.isAvailableAsync()) {
+          await Sharing.shareAsync(printedFile.uri, {
+            mimeType: "application/pdf",
+            dialogTitle: `Salvar ou compartilhar ${fileName}`,
+            UTI: "com.adobe.pdf",
+          });
+          return "shared";
+        }
+      } catch (shareError) {
+        console.error("Error sharing PDF after save failure:", shareError);
       }
     }
-  }
-}
 
-async function moveToReadableName(sourceUri: string, fileName: string): Promise<string> {
-  try {
-    const safeName = fileName.replace(/[^\w.-]+/g, "_");
-    const targetUri = `${FileSystem.cacheDirectory}${safeName}`;
-    await FileSystem.deleteAsync(targetUri, { idempotent: true });
-    await FileSystem.moveAsync({ from: sourceUri, to: targetUri });
-    return targetUri;
-  } catch (error) {
-    console.error("Error renaming exported PDF:", error);
-    return sourceUri;
+    return "failed";
+  } finally {
+    try {
+      printedFile?.delete();
+    } catch (error) {
+      console.error("Error deleting temporary PDF:", error);
+    }
   }
 }
 

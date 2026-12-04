@@ -66,7 +66,7 @@ export default function LandlordProfilesScreen() {
   const [landlords, setLandlords] = useState<LandlordProfile[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingData, setEditingData] = useState<PersonData | null>(null);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [focusedInputOffset, setFocusedInputOffset] = useState(0);
 
   const nationalities = i18n.language === 'pt' ? NATIONALITIES_PT : NATIONALITIES_EN;

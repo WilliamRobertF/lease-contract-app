@@ -61,7 +61,7 @@ export default function PropertyProfilesScreen() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingData, setEditingData] = useState<PropertyData | null>(null);
   const [cityStateValue, setCityStateValue] = useState('');
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const sectionY = useRef<{ [key: string]: number }>({});
 
   const handleFocus = (section: string) => {

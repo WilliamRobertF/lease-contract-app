@@ -37,7 +37,7 @@ export default function AutocompleteInput({
 }: AutocompleteInputProps) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
-  const blurTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const blurTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
 
   useEffect(() => {

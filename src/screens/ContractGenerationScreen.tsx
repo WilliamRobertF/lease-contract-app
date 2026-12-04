@@ -68,7 +68,7 @@ export default function ContractGenerationScreen() {
   const [showContractDatePicker, setShowContractDatePicker] = useState(false);
   const [hasGuarantorLocal, setHasGuarantorLocal] = useState(false);
   const [guarantorFormVisible, setGuarantorFormVisible] = useState(false);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const sectionY = useRef<{ [key: string]: number }>({});
 
   const handleFocus = (section: string) => {
@@ -956,7 +956,7 @@ function FormField({
   placeholder,
   onBlur,
 }: FormFieldProps) {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   
   return (
     <View style={styles.formField}>

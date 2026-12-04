@@ -19,6 +19,7 @@ import {
   saveTemplate,
   deleteTemplate,
 } from '../utils/storageManager';
+import { colors, radius, spacing, typography } from '../theme/theme';
 
 export default function ContractTemplatesScreen() {
   const { t } = useTranslation();
@@ -119,7 +120,7 @@ export default function ContractTemplatesScreen() {
                 }
                 size={20}
                 color={
-                  selectedClauses.includes(item.id) ? '#1976d2' : '#ccc'
+                  selectedClauses.includes(item.id) ? colors.primary : colors.borderStrong
                 }
               />
               <View style={styles.clauseCheckContent}>
@@ -223,55 +224,53 @@ export default function ContractTemplatesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
   },
   createSection: {
-    marginBottom: 24,
+    marginBottom: spacing.xl,
   },
   savedSection: {
-    marginBottom: 24,
+    marginBottom: spacing.xl,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
+    ...typography.title,
+    marginBottom: spacing.md,
   },
   templateNameInput: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
     fontSize: 14,
-    color: '#333',
-    marginBottom: 16,
+    color: colors.text,
+    backgroundColor: colors.surface,
+    marginBottom: spacing.lg,
   },
   subTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#666',
-    marginBottom: 10,
+    ...typography.label,
+    marginBottom: spacing.sm,
   },
   clauseCheckItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    backgroundColor: '#f9f9f9',
-    borderRadius: 6,
-    marginBottom: 8,
-    gap: 10,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing.sm,
+    gap: spacing.sm,
   },
   clauseCheckItemActive: {
-    backgroundColor: '#f0f7ff',
-    borderWidth: 1,
-    borderColor: '#1976d2',
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
   },
   clauseCheckContent: {
     flex: 1,
@@ -279,37 +278,39 @@ const styles = StyleSheet.create({
   clauseCheckTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
     marginBottom: 2,
   },
 
   createButton: {
-    backgroundColor: '#1976d2',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
   buttonContainer: {
-    paddingVertical: 16,
+    paddingVertical: spacing.lg,
   },
   createButtonText: {
-    color: '#fff',
-    fontSize: 14,
+    color: colors.white,
+    fontSize: 15,
     fontWeight: '600',
   },
   templateItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 14,
-    backgroundColor: '#f9f9f9',
-    borderRadius: 8,
-    marginBottom: 10,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing.sm,
   },
   templateItemContent: {
     flex: 1,
@@ -317,75 +318,75 @@ const styles = StyleSheet.create({
   templateName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
+    color: colors.text,
+    marginBottom: spacing.xs,
   },
   templateClauseCount: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
   emptyText: {
-    fontSize: 14,
-    color: '#999',
+    ...typography.body,
     textAlign: 'center',
-    marginVertical: 20,
+    marginVertical: spacing.xl,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
   },
   modalButton: {
-    padding: 8,
+    padding: spacing.sm,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
     flex: 1,
     textAlign: 'center',
   },
   modalContent: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
   },
   templateClauseItem: {
-    marginBottom: 20,
-    paddingBottom: 16,
+    marginBottom: spacing.xl,
+    paddingBottom: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border,
   },
   templateClauseTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
+    color: colors.text,
+    marginBottom: spacing.xs,
   },
 
   templateClauseContent: {
     fontSize: 14,
     lineHeight: 22,
-    color: '#555',
+    color: colors.textMuted,
   },
   defaultBadge: {
-    backgroundColor: '#e3f2fd',
-    paddingHorizontal: 8,
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: radius.sm,
   },
   defaultBadgeText: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#1976d2',
+    color: colors.primary,
     textTransform: 'uppercase',
   },
 });

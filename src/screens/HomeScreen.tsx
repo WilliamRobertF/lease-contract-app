@@ -76,12 +76,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <ScrollView style={styles.content}>
         <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandMark}>
-              <MaterialCommunityIcons name="home-heart" size={22} color={colors.white} />
-            </View>
-            <Text style={styles.welcomeTitle}>{t('appTitle')}</Text>
-          </View>
+          <Text style={styles.welcomeTitle}>{t('appTitle')}</Text>
           <Text style={styles.subtitle}>{t('manageContracts')}</Text>
         </View>
 
@@ -129,6 +124,7 @@ export default function HomeScreen() {
                 );
                 return (
                   <View key={contract.id} style={styles.alertCard}>
+                    <MaterialCommunityIcons name="alert-circle-outline" size={20} color={colors.warning} />
                     <View style={styles.alertContent}>
                       <Text style={styles.alertTitle}>{contract.tenant.name}</Text>
                       <Text style={styles.alertText}>
@@ -141,6 +137,7 @@ export default function HomeScreen() {
             </View>
           ) : (
             <View style={styles.noAlertCard}>
+              <MaterialCommunityIcons name="information-outline" size={20} color={colors.primary} />
               <View style={styles.alertContent}>
                 <Text style={styles.noAlertTitle}>{t('noAlerts')}</Text>
                 <Text style={styles.alertText}>{t('noContractsExpiring')}</Text>
@@ -167,28 +164,12 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: spacing.xl,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  brandMark: {
-    width: 38,
-    height: 38,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow.card,
-  },
   welcomeTitle: {
     ...typography.h1,
-    flex: 1,
+    marginBottom: spacing.xs,
   },
   subtitle: {
     ...typography.body,
-    paddingLeft: 38 + spacing.md,
   },
   section: {
     marginBottom: spacing.xl,
@@ -253,15 +234,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   tipCard: {
-    backgroundColor: colors.surfaceMuted,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: spacing.md,
   },
   tipContent: {
     flex: 1,
@@ -281,22 +260,22 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   alertCard: {
-    backgroundColor: colors.surface,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.warning,
+    backgroundColor: colors.warningSoft,
     borderRadius: radius.lg,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
-    ...shadow.card,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
   },
   noAlertCard: {
-    backgroundColor: colors.surface,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.primary,
+    backgroundColor: colors.primarySoft,
     borderRadius: radius.lg,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
-    ...shadow.card,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
   },
   alertContent: {
     flex: 1,

@@ -1,7 +1,7 @@
 import './i18n/i18n';
 import * as React from 'react';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation, I18nextProvider } from 'react-i18next';
@@ -23,7 +23,7 @@ import ContractTemplatesScreen from './screens/ContractTemplatesScreen';
 import OnboardingScreen from './screens/OnboardingScreen';
 import { OnboardingProvider, useOnboarding } from './context/OnboardingContext';
 
-const Stack = createStackNavigator();
+const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const navigationTheme = {
@@ -73,21 +73,6 @@ function HomeStack() {
           fontWeight: '600',
           color: colors.text,
         },
-        cardStyleInterpolator: ({ current, layouts }) => {
-          return {
-            cardStyle: {
-              transform: [
-                {
-                  translateX: current.progress.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [layouts.screen.width, 0],
-                  }),
-                },
-              ],
-            },
-          };
-        },
-        headerBackTitleVisible: false,
         headerLeftContainerStyle: { paddingLeft: 0 },
         
         headerLeft: () => {

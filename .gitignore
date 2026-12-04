@@ -49,3 +49,5 @@ UPDATE_GUIDE.md
 # Debug and log files
 *.log
 null.txt
+
+AGENTS.md

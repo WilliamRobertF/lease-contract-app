@@ -18,6 +18,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
 import { useTourTarget } from '../context/TourContext';
+import { useKeyboardVisible, useSafeBottomInset } from '../hooks/useKeyboardVisible';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PropertyProfile, PropertyData } from '../types/contractTypes';
@@ -59,12 +60,13 @@ export default function PropertyProfilesScreen() {
   const footerAddTarget = useTourTarget('property.add');
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, 'PropertyProfiles'>>();
-  const insets = useSafeAreaInsets();
+  const bottomInset = useSafeBottomInset();
   const [properties, setProperties] = useState<PropertyProfile[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingData, setEditingData] = useState<PropertyData | null>(null);
   const [cityStateValue, setCityStateValue] = useState('');
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const keyboardVisible = useKeyboardVisible();
   const sectionY = useRef<{ [key: string]: number }>({});
 
   const handleFocus = (section: string) => {
@@ -168,19 +170,22 @@ export default function PropertyProfilesScreen() {
 
   if (editingId || editingData) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={styles.container}
+        edges={keyboardVisible ? ['top'] : ['top', 'bottom']}
+      >
         <Pressable
           style={{ flex: 1 }}
           onPress={() => Keyboard.dismiss()}
         >
           <KeyboardAvoidingView
-            behavior="padding"
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             style={{ flex: 1 }}
           >
           <ScrollView
             ref={scrollViewRef}
             keyboardShouldPersistTaps="always"
-            contentContainerStyle={[styles.scrollContentContainer, { paddingBottom: 120 + insets.bottom }]}
+            contentContainerStyle={[styles.scrollContentContainer, { paddingBottom: 120 + bottomInset }]}
             scrollEventThrottle={16}
           >
             <Formik
@@ -344,7 +349,10 @@ export default function PropertyProfilesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView
+        style={styles.container}
+        edges={keyboardVisible ? ['top'] : ['top', 'bottom']}
+      >
       {properties.length === 0 ? (
         <View style={styles.emptyContainer}>
           <MaterialCommunityIcons name="home-outline" size={48} color="#ccc" />
@@ -373,7 +381,7 @@ export default function PropertyProfilesScreen() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
           />
-          <View style={[styles.addButtonContainer, { paddingBottom: insets.bottom + 12 }]}>
+          <View style={[styles.addButtonContainer, { paddingBottom: bottomInset + 12 }]}>
             <View ref={footerAddTarget.ref} onLayout={footerAddTarget.onLayout} collapsable={false}>
               <PrimaryButton
                 label={t('addProperty')}

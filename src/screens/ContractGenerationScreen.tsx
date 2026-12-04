@@ -11,10 +11,11 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useTourTarget } from '../context/TourContext';
+import { useKeyboardVisible, useSafeBottomInset } from '../hooks/useKeyboardVisible';
 import { useNavigation, useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NavigationProp, RootStackParamList } from '../types/navigationTypes';
@@ -58,9 +59,10 @@ interface ContractGenerationState {
 export default function ContractGenerationScreen() {
   const { t, i18n } = useTranslation();
   const contractTarget = useTourTarget('contract.content');
+  const keyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, 'ContractGeneration'>>();
-  const insets = useSafeAreaInsets();
+  const bottomInset = useSafeBottomInset();
   const [step, setStep] = useState<Step>('landlord');
   const [landlords, setLandlords] = useState<LandlordProfile[]>([]);
   const [properties, setProperties] = useState<PropertyProfile[]>([]);
@@ -388,11 +390,11 @@ export default function ContractGenerationScreen() {
             </TouchableOpacity>
           )}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
+          contentContainerStyle={{ paddingBottom: 100 + bottomInset }}
         />
       )}
 
-      <View style={[styles.fixedBottomButton, { paddingBottom: insets.bottom + spacing.sm }]}>
+      <View style={[styles.fixedBottomButton, { paddingBottom: bottomInset + spacing.sm }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => setStep('landlord')}>
           <Text style={styles.backButtonText}>{t('back')}</Text>
         </TouchableOpacity>
@@ -403,7 +405,7 @@ export default function ContractGenerationScreen() {
   const renderTenantForm = () => {
     return (
       <View style={styles.stepContainer}>
-        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Formik
           initialValues={{
             name: contractData.tenant?.name || '',
@@ -461,7 +463,7 @@ export default function ContractGenerationScreen() {
               <ScrollView
                 ref={scrollViewRef}
                 style={styles.formContainer}
-                contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}
+                contentContainerStyle={{ paddingBottom: 120 + bottomInset }}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={true}
                 keyboardDismissMode="on-drag"
@@ -817,7 +819,7 @@ export default function ContractGenerationScreen() {
                 )}
               </ScrollView>
 
-              <View style={[styles.fixedBottomButton, { paddingBottom: insets.bottom + spacing.sm }]}>
+              <View style={[styles.fixedBottomButton, { paddingBottom: bottomInset + spacing.sm }]}>
                 <TouchableOpacity
                   style={styles.backButton}
                   onPress={() => setStep('property')}
@@ -866,11 +868,11 @@ export default function ContractGenerationScreen() {
             </TouchableOpacity>
           )}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
+          contentContainerStyle={{ paddingBottom: 100 + bottomInset }}
         />
       )}
 
-      <View style={[styles.fixedBottomButton, { paddingBottom: insets.bottom + spacing.sm }]}>
+      <View style={[styles.fixedBottomButton, { paddingBottom: bottomInset + spacing.sm }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => setStep('tenant')}>
           <Text style={styles.backButtonText}>{t('back')}</Text>
         </TouchableOpacity>
@@ -880,7 +882,7 @@ export default function ContractGenerationScreen() {
 
   const renderPreview = () => (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1 }}
     >
       <View style={styles.stepContainer}>

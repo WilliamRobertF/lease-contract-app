@@ -18,6 +18,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
 import { useTourTarget } from '../context/TourContext';
+import { useKeyboardVisible, useSafeBottomInset } from '../hooks/useKeyboardVisible';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LandlordProfile, PersonData } from '../types/contractTypes';
@@ -67,12 +68,12 @@ export default function LandlordProfilesScreen() {
   const footerAddTarget = useTourTarget('landlord.add');
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, 'LandlordProfiles'>>();
-  const insets = useSafeAreaInsets();
+  const bottomInset = useSafeBottomInset();
   const [landlords, setLandlords] = useState<LandlordProfile[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingData, setEditingData] = useState<PersonData | null>(null);
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const [focusedInputOffset, setFocusedInputOffset] = useState(0);
+  const keyboardVisible = useKeyboardVisible();
 
   const nationalities =
     i18n.language === 'pt'
@@ -86,32 +87,6 @@ export default function LandlordProfilesScreen() {
       : i18n.language === 'es'
         ? ALL_BIRTHPLACES_ES
         : ALL_BIRTHPLACES_EN;
-
-  useEffect(() => {
-    let keyboardShowListener: any;
-    
-    if (editingId || editingData) {
-      keyboardShowListener = Keyboard.addListener(
-        Platform.OS === 'android' ? 'keyboardDidShow' : 'keyboardWillShow',
-        (e: any) => {
-          if (focusedInputOffset > 0 && scrollViewRef.current) {
-            setTimeout(() => {
-              scrollViewRef.current?.scrollTo({
-                y: Math.max(0, focusedInputOffset - 150),
-                animated: true,
-              });
-            }, 100);
-          }
-        }
-      );
-    }
-
-    return () => {
-      if (keyboardShowListener) {
-        keyboardShowListener.remove();
-      }
-    };
-  }, [editingId, editingData, focusedInputOffset]);
 
   useEffect(() => {
     loadLandlords();
@@ -186,16 +161,20 @@ export default function LandlordProfilesScreen() {
 
   if (editingId || editingData) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={styles.container}
+        edges={keyboardVisible ? ['top'] : ['top', 'bottom']}
+      >
         <Pressable
           style={{ flex: 1 }}
           onPress={() => Keyboard.dismiss()}
         >
-          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView
             ref={scrollViewRef}
+            style={styles.formScroll}
             keyboardShouldPersistTaps="always"
-            contentContainerStyle={[styles.scrollContentContainer, { paddingBottom: 120 + insets.bottom }]}
+            contentContainerStyle={[styles.scrollContentContainer, { paddingBottom: 120 + bottomInset }]}
             scrollEventThrottle={16}
           >
             <Formik
@@ -281,14 +260,6 @@ export default function LandlordProfilesScreen() {
                     placeholder={t('birthplace')}
                     suggestions={birthplaces}
                     allowCustom={true}
-                    onFocus={() => {
-                      setTimeout(() => {
-                        scrollViewRef.current?.scrollTo({
-                          y: 400,
-                          animated: true,
-                        });
-                      }, 100);
-                    }}
                   />
                   {touched.birthplace && errors.birthplace && (
                     <Text style={styles.errorText}>{errors.birthplace}</Text>
@@ -323,7 +294,10 @@ export default function LandlordProfilesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={styles.container}
+      edges={keyboardVisible ? ['top'] : ['top', 'bottom']}
+    >
       {landlords.length === 0 ? (
         <View style={styles.emptyContainer}>
           <MaterialCommunityIcons name="folder-open" size={48} color="#ccc" />
@@ -352,7 +326,7 @@ export default function LandlordProfilesScreen() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
           />
-          <View style={[styles.addButtonContainer, { paddingBottom: insets.bottom + 12 }]}>
+          <View style={[styles.addButtonContainer, { paddingBottom: bottomInset + 12 }]}>
             <View ref={footerAddTarget.ref} onLayout={footerAddTarget.onLayout} collapsable={false}>
               <PrimaryButton
                 label={t('addLandlord')}
@@ -381,6 +355,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   scrollView: {
+    flex: 1,
+  },
+  formScroll: {
     flex: 1,
   },
   scrollContentContainer: {

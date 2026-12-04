@@ -13,6 +13,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
+import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import { ContractData } from '../types/contractTypes';
 import { format } from 'date-fns';
 import PrimaryButton from '../components/PrimaryButton';
@@ -86,6 +87,7 @@ const initialValues: ContractData = {
 
 export default function ContractFormScreen() {
   const { t } = useTranslation();
+  const keyboardVisible = useKeyboardVisible();
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
 
@@ -112,7 +114,7 @@ export default function ContractFormScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
+    <SafeAreaView style={styles.container} edges={keyboardVisible ? [] : ['bottom']}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}

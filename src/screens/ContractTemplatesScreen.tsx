@@ -20,9 +20,11 @@ import {
   deleteTemplate,
 } from '../utils/storageManager';
 import { colors, radius, spacing, typography } from '../theme/theme';
+import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 
 export default function ContractTemplatesScreen() {
   const { t } = useTranslation();
+  const keyboardVisible = useKeyboardVisible();
   const [clauses, setClauses] = useState<Clause[]>([]);
   const [templates, setTemplates] = useState<ContractTemplate[]>([]);
   const [newTemplateName, setNewTemplateName] = useState('');
@@ -90,7 +92,10 @@ export default function ContractTemplatesScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={styles.container}
+      edges={keyboardVisible ? ['top'] : ['top', 'bottom']}
+    >
       <ScrollView style={styles.content}>
         <View style={styles.createSection}>
           <Text style={styles.sectionTitle}>{t('createTemplate')}</Text>
@@ -181,7 +186,7 @@ export default function ContractTemplatesScreen() {
         animationType="slide"
         onRequestClose={() => setSelectedTemplate(null)}
       >
-        <SafeAreaView style={styles.modalContainer}>
+        <SafeAreaView style={styles.modalContainer} edges={keyboardVisible ? ['top'] : undefined}>
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setSelectedTemplate(null)}

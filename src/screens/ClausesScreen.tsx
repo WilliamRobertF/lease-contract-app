@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTourTarget } from '../context/TourContext';
+import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Clause } from '../types/contractTypes';
 import { getClauses, updateClause, saveClauses } from '../utils/storageManager';
@@ -23,6 +24,7 @@ import { colors, radius, spacing, typography } from '../theme/theme';
 export default function ClausesScreen() {
   const { t } = useTranslation();
   const clausesHeaderTarget = useTourTarget('clauses.header');
+  const keyboardVisible = useKeyboardVisible();
   const [clauses, setClauses] = useState<Clause[]>([]);
   const [selectedClause, setSelectedClause] = useState<Clause | null>(null);
   const [editingClause, setEditingClause] = useState<Clause | null>(null);
@@ -107,7 +109,10 @@ export default function ClausesScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={styles.container}
+      edges={keyboardVisible ? ['top'] : ['top', 'bottom']}
+    >
       <ScrollView style={styles.content}>
         <View
           ref={clausesHeaderTarget.ref}
@@ -173,10 +178,10 @@ export default function ClausesScreen() {
         onRequestClose={() => setShowEditModal(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalContainer}
         >
-          <SafeAreaView style={styles.editModalContent}>
+          <SafeAreaView style={styles.editModalContent} edges={keyboardVisible ? ['top'] : undefined}>
             <View style={styles.modalHeader}>
               <TouchableOpacity
                 onPress={() => setShowEditModal(false)}
@@ -244,10 +249,10 @@ export default function ClausesScreen() {
         onRequestClose={() => setShowCreateClauseModal(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalContainer}
         >
-          <SafeAreaView style={styles.editModalContent}>
+          <SafeAreaView style={styles.editModalContent} edges={keyboardVisible ? ['top'] : undefined}>
             <View style={styles.modalHeader}>
               <TouchableOpacity
                 onPress={() => setShowCreateClauseModal(false)}

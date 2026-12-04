@@ -8,24 +8,17 @@ import { NavigationProp } from '../types/navigationTypes';
 import { GeneratedContract } from '../types/contractTypes';
 import { getGeneratedContracts } from '../utils/storageManager';
 import { formatDate } from 'date-fns';
-import GuidedTour, { TourRect, TourStep } from '../components/GuidedTour';
-import { useTour } from '../context/TourContext';
+import { useTour, useTourTarget } from '../context/TourContext';
 import { colors, radius, shadow, spacing, typography } from '../theme/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const [expiringContracts, setExpiringContracts] = useState<GeneratedContract[]>([]);
-  const { hasSeenTour, tourRequested, clearTourRequest, completeTour } = useTour();
-
-  const contractRef = useRef<React.ComponentRef<typeof View>>(null);
-  const landlordsRef = useRef<React.ComponentRef<typeof View>>(null);
-  const propertiesRef = useRef<React.ComponentRef<typeof View>>(null);
-  const contractsRef = useRef<React.ComponentRef<typeof View>>(null);
-  const alertsRef = useRef<React.ComponentRef<typeof View>>(null);
-
-  const [targets, setTargets] = useState<Record<string, TourRect | null>>({});
-  const [showTour, setShowTour] = useState(false);
+  const { hasSeenTour, isLoading: isTourLoading, isActive, startTour } = useTour();
+  const newContractTarget = useTourTarget('home.newContract');
+  const generatedContractsTarget = useTourTarget('home.generated');
+  const tourStarted = useRef(false);
 
   const loadExpiringContracts = async () => {
     try {
@@ -48,61 +41,20 @@ export default function HomeScreen() {
     }
   };
 
-  const measure = (ref: React.RefObject<React.ComponentRef<typeof View> | null>): Promise<TourRect | null> =>
-    new Promise((resolve) => {
-      if (!ref.current) {
-        resolve(null);
-        return;
-      }
-      ref.current.measureInWindow((x, y, width, height) => {
-        resolve(width > 0 && height > 0 ? { x, y, width, height } : null);
-      });
-    });
-
-  const startTour = useCallback(async () => {
-    const [contract, landlords, properties, contracts, alerts] = await Promise.all([
-      measure(contractRef),
-      measure(landlordsRef),
-      measure(propertiesRef),
-      measure(contractsRef),
-      measure(alertsRef),
-    ]);
-
-    setTargets({ contract, landlords, properties, contracts, alerts });
-    setShowTour(true);
-  }, []);
-
-  const finishTour = async () => {
-    setShowTour(false);
-    await completeTour();
-  };
-
   useFocusEffect(
     useCallback(() => {
       loadExpiringContracts();
 
-      if (hasSeenTour && !tourRequested) {
+      if (tourStarted.current || isTourLoading || hasSeenTour || isActive) {
         return;
       }
 
-      const timer = setTimeout(() => {
-        if (tourRequested) {
-          clearTourRequest();
-        }
-        startTour();
-      }, 500);
+      tourStarted.current = true;
+      const timer = setTimeout(startTour, 600);
 
       return () => clearTimeout(timer);
-    }, [hasSeenTour, tourRequested, clearTourRequest, startTour])
+    }, [hasSeenTour, isTourLoading, isActive, startTour])
   );
-
-  const tourSteps: TourStep[] = [
-    { key: 'contract', title: t('tourContractTitle'), description: t('tourContractText') },
-    { key: 'landlords', title: t('tourLandlordsTitle'), description: t('tourLandlordsText') },
-    { key: 'properties', title: t('tourPropertiesTitle'), description: t('tourPropertiesText') },
-    { key: 'contracts', title: t('tourContractsTitle'), description: t('tourContractsText') },
-    { key: 'alerts', title: t('tourAlertsTitle'), description: t('tourAlertsText') },
-  ];
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -112,7 +64,12 @@ export default function HomeScreen() {
           <Text style={styles.subtitle}>{t('manageContracts')}</Text>
         </View>
 
-        <View ref={contractRef} collapsable={false}>
+        <View
+          ref={newContractTarget.ref}
+          onLayout={newContractTarget.onLayout}
+          collapsable={false}
+          style={styles.primaryCardWrapper}
+        >
           <TouchableOpacity
             style={styles.primaryCard}
             onPress={() => navigation.navigate('ContractGeneration')}
@@ -130,45 +87,45 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.rowsCard}>
-          <View ref={landlordsRef} collapsable={false}>
-            <TouchableOpacity
-              style={styles.row}
-              onPress={() => navigation.navigate('LandlordProfiles')}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.rowIcon, { backgroundColor: colors.successSoft }]}>
-                <MaterialCommunityIcons name="account-group-outline" size={20} color={colors.success} />
-              </View>
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle}>{t('landlords')}</Text>
-                <Text style={styles.rowSubtitle}>{t('landlordsRowSubtitle')}</Text>
-              </View>
-              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textFaint} />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => navigation.navigate('LandlordProfiles')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.rowIcon, { backgroundColor: colors.successSoft }]}>
+              <MaterialCommunityIcons name="account-group-outline" size={20} color={colors.success} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>{t('landlords')}</Text>
+              <Text style={styles.rowSubtitle}>{t('landlordsRowSubtitle')}</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textFaint} />
+          </TouchableOpacity>
 
           <View style={styles.divider} />
 
-          <View ref={propertiesRef} collapsable={false}>
-            <TouchableOpacity
-              style={styles.row}
-              onPress={() => navigation.navigate('PropertyProfiles')}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.rowIcon, { backgroundColor: colors.warningSoft }]}>
-                <MaterialCommunityIcons name="home-outline" size={20} color={colors.warning} />
-              </View>
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle}>{t('properties')}</Text>
-                <Text style={styles.rowSubtitle}>{t('propertiesRowSubtitle')}</Text>
-              </View>
-              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textFaint} />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => navigation.navigate('PropertyProfiles')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.rowIcon, { backgroundColor: colors.warningSoft }]}>
+              <MaterialCommunityIcons name="home-outline" size={20} color={colors.warning} />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>{t('properties')}</Text>
+              <Text style={styles.rowSubtitle}>{t('propertiesRowSubtitle')}</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textFaint} />
+          </TouchableOpacity>
 
           <View style={styles.divider} />
 
-          <View ref={contractsRef} collapsable={false}>
+          <View
+            ref={generatedContractsTarget.ref}
+            onLayout={generatedContractsTarget.onLayout}
+            collapsable={false}
+          >
             <TouchableOpacity
               style={styles.row}
               onPress={() => navigation.navigate('GeneratedContracts')}
@@ -186,7 +143,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View ref={alertsRef} collapsable={false} style={styles.alertsSection}>
+        <View style={styles.alertsSection}>
           <Text style={styles.sectionTitle}>{t('alerts').charAt(0).toUpperCase() + t('alerts').slice(1)}</Text>
           {expiringContracts.length > 0 ? (
             <View style={styles.alertsContainer}>
@@ -218,13 +175,6 @@ export default function HomeScreen() {
           )}
         </View>
       </ScrollView>
-
-      <GuidedTour
-        visible={showTour}
-        steps={tourSteps}
-        targets={targets}
-        onFinish={finishTour}
-      />
     </SafeAreaView>
   );
 }
@@ -250,13 +200,15 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.body,
   },
+  primaryCardWrapper: {
+    marginBottom: spacing.lg,
+  },
   primaryCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    marginBottom: spacing.lg,
     ...shadow.floating,
   },
   primaryIcon: {

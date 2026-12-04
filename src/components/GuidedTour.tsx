@@ -7,62 +7,48 @@ import {
   Modal,
   Dimensions,
 } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useTour } from '../context/TourContext';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 
-export interface TourRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const CARD_HEIGHT = 240;
 
-export interface TourStep {
-  key: string;
-  title: string;
-  description: string;
-}
-
-interface GuidedTourProps {
-  visible: boolean;
-  steps: TourStep[];
-  targets: Record<string, TourRect | null>;
-  onFinish: () => void;
-}
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-const CARD_HEIGHT = 196;
-
-export default function GuidedTour({ visible, steps, targets, onFinish }: GuidedTourProps) {
+export default function GuidedTour() {
   const { t } = useTranslation();
-  const [index, setIndex] = React.useState(0);
+  const {
+    isActive,
+    isTransitioning,
+    currentStep,
+    stepIndex,
+    steps,
+    targets,
+    nextStep,
+    previousStep,
+    finishTour,
+    openAbout,
+  } = useTour();
 
-  React.useEffect(() => {
-    if (visible) setIndex(0);
-  }, [visible]);
+  if (!isActive || !currentStep || isTransitioning) return null;
 
-  if (!visible || steps.length === 0) return null;
+  const rect = targets[currentStep.key] ?? null;
+  const isLast = stepIndex === steps.length - 1;
 
-  const step = steps[index];
-  const isLast = index === steps.length - 1;
-  const rect = targets[step.key];
+  let cardTop: number;
 
-  const cardTop = rect
-    ? rect.y + rect.height + spacing.lg + CARD_HEIGHT < SCREEN_HEIGHT
-      ? rect.y + rect.height + spacing.lg
-      : Math.max(spacing.xxl, rect.y - CARD_HEIGHT - spacing.lg)
-    : Math.round((SCREEN_HEIGHT - CARD_HEIGHT) / 2);
-
-  const handleNext = () => {
-    if (isLast) {
-      onFinish();
-      return;
-    }
-    setIndex((current) => current + 1);
-  };
+  if (!rect) {
+    cardTop = Math.round((SCREEN_HEIGHT - CARD_HEIGHT) / 2);
+  } else if (rect.y + rect.height + spacing.lg + CARD_HEIGHT <= SCREEN_HEIGHT) {
+    cardTop = rect.y + rect.height + spacing.lg;
+  } else if (rect.y - CARD_HEIGHT - spacing.lg >= spacing.xxl) {
+    cardTop = rect.y - CARD_HEIGHT - spacing.lg;
+  } else {
+    cardTop = Math.round(SCREEN_HEIGHT - CARD_HEIGHT - spacing.xxl);
+  }
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onFinish}>
+    <Modal visible transparent animationType="fade" onRequestClose={finishTour}>
       <View style={styles.container}>
         {rect ? (
           <>
@@ -89,17 +75,44 @@ export default function GuidedTour({ visible, steps, targets, onFinish }: Guided
 
         <View style={[styles.card, { top: cardTop }]}>
           <Text style={styles.stepCounter}>
-            {t('onboarding.stepOf', { current: index + 1, total: steps.length })}
+            {t('onboarding.stepOf', { current: stepIndex + 1, total: steps.length })}
           </Text>
-          <Text style={styles.title}>{step.title}</Text>
-          <Text style={styles.description}>{step.description}</Text>
+          <Text style={styles.title}>{t(currentStep.titleKey)}</Text>
+          <Text style={styles.description}>{t(currentStep.textKey)}</Text>
+
+          {isLast && (
+            <TouchableOpacity onPress={openAbout} style={styles.aboutLink} activeOpacity={0.7}>
+              <MaterialCommunityIcons name="information-outline" size={16} color={colors.primary} />
+              <Text style={styles.aboutLinkText}>{t('tourSeeHowItWorks')}</Text>
+            </TouchableOpacity>
+          )}
 
           <View style={styles.actions}>
-            <TouchableOpacity onPress={onFinish} style={styles.skipButton} activeOpacity={0.7}>
-              <Text style={styles.skipText}>{t('tourSkip')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleNext} style={styles.nextButton} activeOpacity={0.85}>
+            <View style={styles.leftActions}>
+              {stepIndex > 0 && (
+                <TouchableOpacity
+                  onPress={previousStep}
+                  style={styles.secondaryButton}
+                  activeOpacity={0.7}
+                >
+                  <MaterialCommunityIcons name="chevron-left" size={18} color={colors.textMuted} />
+                  <Text style={styles.secondaryText}>{t('tourBack')}</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity onPress={finishTour} style={styles.secondaryButton} activeOpacity={0.7}>
+                <Text style={styles.secondaryText}>{t('tourSkip')}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              onPress={isLast ? finishTour : nextStep}
+              style={styles.nextButton}
+              activeOpacity={0.85}
+            >
               <Text style={styles.nextText}>{isLast ? t('tourDone') : t('tourNext')}</Text>
+              {!isLast && (
+                <MaterialCommunityIcons name="chevron-right" size={18} color={colors.white} />
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -163,21 +176,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: spacing.lg,
+    gap: spacing.sm,
   },
-  skipButton: {
+  leftActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  secondaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
   },
-  skipText: {
+  secondaryText: {
     fontSize: 13,
     fontWeight: '600',
     color: colors.textMuted,
   },
+  aboutLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.md,
+  },
+  aboutLinkText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.primary,
+  },
   nextButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.primary,
     borderRadius: radius.pill,
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xl,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
   },
   nextText: {
     fontSize: 14,

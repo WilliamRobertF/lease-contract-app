@@ -17,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
+import { useTourTarget } from '../context/TourContext';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LandlordProfile, PersonData } from '../types/contractTypes';
@@ -60,6 +61,8 @@ const initialValues: PersonData = {
 
 export default function LandlordProfilesScreen() {
   const { t, i18n } = useTranslation();
+  const emptyAddTarget = useTourTarget('landlord.add');
+  const footerAddTarget = useTourTarget('landlord.add');
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, 'LandlordProfiles'>>();
   const insets = useSafeAreaInsets();
@@ -313,15 +316,21 @@ export default function LandlordProfilesScreen() {
         <View style={styles.emptyContainer}>
           <MaterialCommunityIcons name="folder-open" size={48} color="#ccc" />
           <Text style={styles.emptyText}>{t('noLandlordsYet')}</Text>
-          <PrimaryButton
-            label={t('addLandlord')}
-            onPress={() => {
-              setEditingId('new');
-              setEditingData(null);
-            }}
-            icon="account-plus"
+          <View
+            ref={emptyAddTarget.ref}
+            onLayout={emptyAddTarget.onLayout}
+            collapsable={false}
             style={{ marginTop: 16 }}
-          />
+          >
+            <PrimaryButton
+              label={t('addLandlord')}
+              onPress={() => {
+                setEditingId('new');
+                setEditingData(null);
+              }}
+              icon="account-plus"
+            />
+          </View>
         </View>
       ) : (
         <>
@@ -332,15 +341,17 @@ export default function LandlordProfilesScreen() {
             contentContainerStyle={styles.listContent}
           />
           <View style={[styles.addButtonContainer, { paddingBottom: insets.bottom + 12 }]}>
-            <PrimaryButton
-              label={t('addLandlord')}
-              onPress={() => {
-                setEditingId('new');
-                setEditingData(null);
-              }}
-              icon="account-plus"
-              style={{ width: '100%' }}
-            />
+            <View ref={footerAddTarget.ref} onLayout={footerAddTarget.onLayout} collapsable={false}>
+              <PrimaryButton
+                label={t('addLandlord')}
+                onPress={() => {
+                  setEditingId('new');
+                  setEditingData(null);
+                }}
+                icon="account-plus"
+                style={{ width: '100%' }}
+              />
+            </View>
           </View>
         </>
       )}

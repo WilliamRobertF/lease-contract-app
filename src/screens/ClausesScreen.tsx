@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { useTourTarget } from '../context/TourContext';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Clause } from '../types/contractTypes';
 import { getClauses, updateClause, saveClauses } from '../utils/storageManager';
@@ -21,6 +22,7 @@ import { colors, radius, spacing, typography } from '../theme/theme';
 
 export default function ClausesScreen() {
   const { t } = useTranslation();
+  const clausesHeaderTarget = useTourTarget('clauses.header');
   const [clauses, setClauses] = useState<Clause[]>([]);
   const [selectedClause, setSelectedClause] = useState<Clause | null>(null);
   const [editingClause, setEditingClause] = useState<Clause | null>(null);
@@ -107,7 +109,12 @@ export default function ClausesScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <ScrollView style={styles.content}>
-        <View style={styles.clausesHeader}>
+        <View
+          ref={clausesHeaderTarget.ref}
+          onLayout={clausesHeaderTarget.onLayout}
+          collapsable={false}
+          style={styles.clausesHeader}
+        >
           <Text style={styles.sectionTitle}>{t('availableClauses')}</Text>
           <TouchableOpacity
             style={styles.addButton}

@@ -17,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
+import { useTourTarget } from '../context/TourContext';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PropertyProfile, PropertyData } from '../types/contractTypes';
@@ -54,6 +55,8 @@ const initialValues: PropertyData = {
 
 export default function PropertyProfilesScreen() {
   const { t } = useTranslation();
+  const emptyAddTarget = useTourTarget('property.add');
+  const footerAddTarget = useTourTarget('property.add');
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, 'PropertyProfiles'>>();
   const insets = useSafeAreaInsets();
@@ -346,15 +349,21 @@ export default function PropertyProfilesScreen() {
         <View style={styles.emptyContainer}>
           <MaterialCommunityIcons name="home-outline" size={48} color="#ccc" />
           <Text style={styles.emptyText}>{t('noProfiles')}</Text>
-          <PrimaryButton
-            label={t('addProperty')}
-            onPress={() => {
-              setEditingId('new');
-              setEditingData(null);
-            }}
-            icon="home-plus"
+          <View
+            ref={emptyAddTarget.ref}
+            onLayout={emptyAddTarget.onLayout}
+            collapsable={false}
             style={{ marginTop: 16 }}
-          />
+          >
+            <PrimaryButton
+              label={t('addProperty')}
+              onPress={() => {
+                setEditingId('new');
+                setEditingData(null);
+              }}
+              icon="home-plus"
+            />
+          </View>
         </View>
       ) : (
         <>
@@ -365,15 +374,17 @@ export default function PropertyProfilesScreen() {
             contentContainerStyle={styles.listContent}
           />
           <View style={[styles.addButtonContainer, { paddingBottom: insets.bottom + 12 }]}>
-            <PrimaryButton
-              label={t('addProperty')}
-              onPress={() => {
-                setEditingId('new');
-                setEditingData(null);
-              }}
-              icon="home-plus"
-              style={{ width: '100%' }}
-            />
+            <View ref={footerAddTarget.ref} onLayout={footerAddTarget.onLayout} collapsable={false}>
+              <PrimaryButton
+                label={t('addProperty')}
+                onPress={() => {
+                  setEditingId('new');
+                  setEditingData(null);
+                }}
+                icon="home-plus"
+                style={{ width: '100%' }}
+              />
+            </View>
           </View>
         </>
       )}

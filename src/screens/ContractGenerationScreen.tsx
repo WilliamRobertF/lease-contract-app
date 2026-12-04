@@ -14,6 +14,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
+import { useTourTarget } from '../context/TourContext';
 import { useNavigation, useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NavigationProp, RootStackParamList } from '../types/navigationTypes';
@@ -54,6 +55,7 @@ interface ContractGenerationState {
 
 export default function ContractGenerationScreen() {
   const { t, i18n } = useTranslation();
+  const contractTarget = useTourTarget('contract.content');
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, 'ContractGeneration'>>();
   const insets = useSafeAreaInsets();
@@ -923,7 +925,12 @@ export default function ContractGenerationScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <View style={styles.content}>
+      <View
+        ref={contractTarget.ref}
+        onLayout={contractTarget.onLayout}
+        collapsable={false}
+        style={styles.content}
+      >
         {step === 'landlord' && renderLandlordSelection()}
         {step === 'property' && renderPropertySelection()}
         {step === 'tenant' && renderTenantForm()}

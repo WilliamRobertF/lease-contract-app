@@ -24,6 +24,8 @@ import OnboardingScreen from './screens/OnboardingScreen';
 import AboutScreen from './screens/AboutScreen';
 import { OnboardingProvider, useOnboarding } from './context/OnboardingContext';
 import { TourProvider } from './context/TourContext';
+import { navigationRef } from './navigation/navigationRef';
+import GuidedTour from './components/GuidedTour';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -323,7 +325,7 @@ function AppContent() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={navigationTheme}>
+      <NavigationContainer theme={navigationTheme} ref={navigationRef}>
         {hasSeenOnboarding ? (
           <RootBottomTabNavigator />
         ) : (
@@ -332,6 +334,7 @@ function AppContent() {
           </Stack.Navigator>
         )}
       </NavigationContainer>
+      <GuidedTour />
     </SafeAreaProvider>
   );
 }

@@ -2,11 +2,9 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useOnboarding } from '../context/OnboardingContext';
 import { useTour } from '../context/TourContext';
-import { NavigationProp } from '../types/navigationTypes';
 import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
 import { colors, radius, spacing, typography } from '../theme/theme';
@@ -33,16 +31,11 @@ function Step({ icon, title, description }: StepProps) {
 
 export default function AboutScreen() {
   const { t } = useTranslation();
-  const navigation = useNavigation<NavigationProp>();
   const { replayOnboarding } = useOnboarding();
-  const { requestTour } = useTour();
+  const { startTour } = useTour();
 
   const handleStartTour = () => {
-    requestTour();
-    const tabsNavigation = navigation as unknown as {
-      navigate: (name: string, params?: object) => void;
-    };
-    tabsNavigation.navigate('Home', { screen: 'HomeScreen' });
+    startTour();
   };
 
   return (

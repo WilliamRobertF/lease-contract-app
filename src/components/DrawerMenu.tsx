@@ -12,6 +12,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { saveLanguage } from "../i18n/i18n";
+import { colors, radius, spacing } from '../theme/theme';
 
 interface DrawerMenuProps {
   navigation?: any;
@@ -129,7 +130,7 @@ export default function DrawerMenu({ navigation }: DrawerMenuProps) {
                   <MaterialCommunityIcons 
                     name={i18n.language === 'en' ? 'check-circle' : 'circle-outline'} 
                     size={20} 
-                    color={i18n.language === 'en' ? '#1976d2' : '#999'} 
+                    color={i18n.language === 'en' ? colors.primary : colors.textMuted} 
                   />
                   <Text style={[
                     styles.languageButtonText,
@@ -149,7 +150,7 @@ export default function DrawerMenu({ navigation }: DrawerMenuProps) {
                   <MaterialCommunityIcons 
                     name={i18n.language === 'pt' ? 'check-circle' : 'circle-outline'} 
                     size={20} 
-                    color={i18n.language === 'pt' ? '#1976d2' : '#999'} 
+                    color={i18n.language === 'pt' ? colors.primary : colors.textMuted} 
                   />
                   <Text style={[
                     styles.languageButtonText,

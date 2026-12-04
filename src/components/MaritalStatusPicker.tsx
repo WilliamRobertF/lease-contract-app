@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { colors, radius, spacing } from '../theme/theme';
 
 interface MaritalStatusPickerProps {
   value: string;
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -118,10 +119,10 @@ const styles = StyleSheet.create({
   },
   pickerText: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text,
   },
   placeholderText: {
-    color: '#999',
+    color: colors.textMuted,
   },
   modalOverlay: {
     flex: 1,
@@ -142,12 +143,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border,
   },
   modalTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   optionItem: {
     flexDirection: 'row',
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: colors.border,
   },
   optionItemSelected: {
     backgroundColor: '#f0f7ff',
@@ -166,10 +167,10 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: 15,
-    color: '#333',
+    color: colors.text,
   },
   optionTextSelected: {
-    color: '#1976d2',
+    color: colors.primary,
     fontWeight: '600',
   },
 });

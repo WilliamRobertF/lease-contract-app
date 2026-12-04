@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { saveLanguage } from '../i18n/i18n';
+import { colors, radius, spacing } from '../theme/theme';
 
 interface LanguageSelectorProps {
   visible: boolean;
@@ -56,7 +57,7 @@ export default function LanguageSelector({ visible, onClose }: LanguageSelectorP
                 <MaterialCommunityIcons
                   name={i18n.language === 'en' ? 'check-circle' : 'circle-outline'}
                   size={24}
-                  color={i18n.language === 'en' ? '#1976d2' : '#ccc'}
+                  color={i18n.language === 'en' ? colors.primary : '#ccc'}
                 />
                 <Text
                   style={[
@@ -78,7 +79,7 @@ export default function LanguageSelector({ visible, onClose }: LanguageSelectorP
                 <MaterialCommunityIcons
                   name={i18n.language === 'pt' ? 'check-circle' : 'circle-outline'}
                   size={24}
-                  color={i18n.language === 'pt' ? '#1976d2' : '#ccc'}
+                  color={i18n.language === 'pt' ? colors.primary : '#ccc'}
                 />
                 <Text
                   style={[
@@ -119,12 +120,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border,
   },
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   languageContainer: {
     paddingHorizontal: 16,
@@ -138,20 +139,20 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 8,
     gap: 12,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: colors.surfaceMuted,
   },
   languageOptionActive: {
     backgroundColor: '#f0f7ff',
     borderWidth: 1,
-    borderColor: '#1976d2',
+    borderColor: colors.primary,
   },
   languageText: {
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '500',
   },
   languageTextActive: {
-    color: '#1976d2',
+    color: colors.primary,
     fontWeight: '600',
   },
 });

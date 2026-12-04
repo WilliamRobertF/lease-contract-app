@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   View,
   TextInput,
@@ -12,6 +12,7 @@ import {
   Animated,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { colors, radius, spacing } from '../theme/theme';
 
 interface AutocompleteInputProps {
   value: string;
@@ -158,8 +159,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 6,
+    borderColor: colors.border,
+    borderRadius: radius.md,
     backgroundColor: '#fff',
   },
   input: {
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#333',
+    color: colors.text,
   },
   clearButton: {
     paddingHorizontal: 12,
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   suggestionsContainer: {
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderTopWidth: 0,
     borderBottomLeftRadius: 6,
     borderBottomRightRadius: 6,
@@ -200,13 +201,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: colors.border,
   },
   suggestionIcon: {
     marginRight: 10,
   },
   suggestionText: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text,
   },
 });

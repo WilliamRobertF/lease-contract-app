@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 12,
     paddingVertical: 16,
     paddingHorizontal: 12,
@@ -240,12 +240,12 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#333',
+    color: colors.text,
     marginTop: 8,
   },
   statLabel: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     marginTop: 4,
     textAlign: 'center',
   },
@@ -253,9 +253,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   tipCard: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.surfaceMuted,
     borderLeftWidth: 4,
-    borderLeftColor: '#1976d2',
+    borderLeftColor: colors.primary,
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 12,
@@ -269,12 +269,12 @@ const styles = StyleSheet.create({
   tipTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
     marginBottom: 3,
   },
   tipText: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     lineHeight: 16,
   },
   alertsContainer: {

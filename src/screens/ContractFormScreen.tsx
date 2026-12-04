@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { ContractData } from '../types/contractTypes';
 import { format } from 'date-fns';
 import PrimaryButton from '../components/PrimaryButton';
+import { colors, radius, spacing } from '../theme/theme';
 
 const validationSchema = Yup.object().shape({
   landlord: Yup.object().shape({
@@ -337,56 +338,56 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#333',
-    backgroundColor: '#f9f9f9',
+    color: colors.text,
+    backgroundColor: colors.surfaceMuted,
   },
   inputError: {
-    borderColor: '#d32f2f',
+    borderColor: colors.danger,
     backgroundColor: '#ffebee',
   },
   errorText: {
-    color: '#d32f2f',
+    color: colors.danger,
     fontSize: 12,
   },
   dateButton: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 12,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: colors.surfaceMuted,
     justifyContent: 'center',
   },
   dateButtonError: {
-    borderColor: '#d32f2f',
+    borderColor: colors.danger,
     backgroundColor: '#ffebee',
   },
   dateButtonText: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text,
   },
   inputWithPrefix: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: colors.surfaceMuted,
     paddingLeft: 12,
   },
   inputPrefix: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
     marginRight: 4,
   },
   inputWithValue: {

@@ -121,7 +121,7 @@ export default function SettingsScreen() {
         <MaterialCommunityIcons
           name={icon as any}
           size={24}
-          color={isDangerous ? '#f44336' : '#1976d2'}
+          color={isDangerous ? '#f44336' : colors.primary}
         />
         <View style={styles.settingItemText}>
           <Text
@@ -170,7 +170,7 @@ export default function SettingsScreen() {
                 <MaterialCommunityIcons
                   name={i18n.language === 'en' ? 'check-circle' : 'circle-outline'}
                   size={20}
-                  color={i18n.language === 'en' ? '#1976d2' : '#999'}
+                  color={i18n.language === 'en' ? colors.primary : colors.textMuted}
                 />
                 <Text
                   style={[
@@ -194,7 +194,7 @@ export default function SettingsScreen() {
                 <MaterialCommunityIcons
                   name={i18n.language === 'pt' ? 'check-circle' : 'circle-outline'}
                   size={20}
-                  color={i18n.language === 'pt' ? '#1976d2' : '#999'}
+                  color={i18n.language === 'pt' ? colors.primary : colors.textMuted}
                 />
                 <Text
                   style={[
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#333',
+    color: colors.text,
     marginBottom: 12,
   },
   advancedSection: {
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   advancedContent: {
     marginTop: 0,
     marginBottom: 12,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.surfaceMuted,
     paddingVertical: 8,
     overflow: 'hidden',
   },
@@ -379,15 +379,15 @@ const styles = StyleSheet.create({
   },
   languageOptionActive: {
     backgroundColor: '#f0f7ff',
-    borderColor: '#1976d2',
+    borderColor: colors.primary,
   },
   languageText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '500',
   },
   languageTextActive: {
-    color: '#1976d2',
+    color: colors.primary,
     fontWeight: '600',
   },
   privacyWarning: {

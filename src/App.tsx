@@ -230,13 +230,13 @@ function RootBottomTabNavigator() {
               <MaterialCommunityIcons 
                 name="home-outline" 
                 size={size} 
-                color={isHomeActive ? '#1976d2' : '#999'} 
+                color={isHomeActive ? colors.primary : colors.textFaint} 
               />
             ),
             tabBarLabelStyle: {
               fontSize: 12,
               marginBottom: 4,
-              color: isHomeActive ? '#1976d2' : '#999',
+              color: isHomeActive ? colors.primary : colors.textFaint,
             },
           };
         }}
@@ -256,13 +256,13 @@ function RootBottomTabNavigator() {
               <MaterialCommunityIcons 
                 name="cog-outline" 
                 size={size} 
-                color={isSettingsActive ? '#1976d2' : '#999'} 
+                color={isSettingsActive ? colors.primary : colors.textFaint} 
               />
             ),
             tabBarLabelStyle: {
               fontSize: 12,
               marginBottom: 4,
-              color: isSettingsActive ? '#1976d2' : '#999',
+              color: isSettingsActive ? colors.primary : colors.textFaint,
             },
           };
         }}

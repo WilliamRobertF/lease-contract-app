@@ -21,6 +21,7 @@ import GeneratedContractsScreen from './screens/GeneratedContractsScreen';
 import ClausesScreen from './screens/ClausesScreen';
 import ContractTemplatesScreen from './screens/ContractTemplatesScreen';
 import OnboardingScreen from './screens/OnboardingScreen';
+import AboutScreen from './screens/AboutScreen';
 import { OnboardingProvider, useOnboarding } from './context/OnboardingContext';
 
 const Stack = createNativeStackNavigator();
@@ -53,6 +54,7 @@ function HomeStack() {
       'Settings': t('settings'),
       'Clauses': t('clauses'),
       'Templates': t('templates'),
+      'About': t('about'),
     };
     return labels[routeName] || t('back');
   };
@@ -166,6 +168,14 @@ function HomeStack() {
         component={ContractTemplatesScreen} 
         options={{
           title: t('templates'),
+          headerTitleAlign: 'center',
+        }} 
+      />
+      <Stack.Screen 
+        name="About" 
+        component={AboutScreen} 
+        options={{
+          title: t('about'),
           headerTitleAlign: 'center',
         }} 
       />

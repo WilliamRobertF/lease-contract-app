@@ -13,6 +13,7 @@ export type RootStackParamList = {
   Settings: undefined;
   Clauses: undefined;
   Templates: undefined;
+  About: undefined;
 };
 
 export type NavigationProp = NativeStackNavigationProp<RootStackParamList>;

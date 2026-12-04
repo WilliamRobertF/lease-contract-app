@@ -27,7 +27,7 @@ import * as Updates from 'expo-updates';
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
-  const { resetOnboarding, replayOnboarding } = useOnboarding();
+  const { resetOnboarding } = useOnboarding();
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
 
@@ -227,10 +227,10 @@ export default function SettingsScreen() {
           />
 
           <SettingItem
-            icon="play-circle-outline"
-            title={t('replayTutorial')}
-            description={t('replayTutorialDescription')}
-            onPress={replayOnboarding}
+            icon="information-outline"
+            title={t('about')}
+            description={t('aboutDescriptionShort')}
+            onPress={() => navigation.navigate('About')}
           />
         </View>
 

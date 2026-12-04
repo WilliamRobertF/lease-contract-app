@@ -25,6 +25,7 @@ import { getLandlords, getProperties, getTemplates, getClauses, saveGeneratedCon
 import { formatContract, removeClauseTitles } from '../utils/contractFormatter';
 import AutocompleteInput from '../components/AutocompleteInput';
 import MaritalStatusPicker from '../components/MaritalStatusPicker';
+import { colors, radius, spacing, typography } from '../theme/theme';
 import {
   NATIONALITIES_PT,
   NATIONALITIES_EN,
@@ -969,7 +970,7 @@ function PreviewSection({ title, value }: { title: string; value?: string }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
@@ -981,15 +982,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   stepTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#333',
-    marginBottom: 4,
+    ...typography.h2,
+    marginBottom: spacing.xs,
   },
   stepSubtitle: {
-    fontSize: 14,
-    color: '#999',
-    marginBottom: 16,
+    ...typography.body,
+    marginBottom: spacing.lg,
   },
   emptyState: {
     alignItems: 'center',
@@ -1005,11 +1003,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginBottom: 8,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   fixedBottomButton: {
     position: 'absolute',
@@ -1129,10 +1129,12 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   formattedContainer: {
-    backgroundColor: '#fafafa',
-    borderRadius: 6,
-    padding: 12,
-    marginTop: 8,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginTop: spacing.sm,
   },
   formattedText: {
     fontSize: 13,
@@ -1147,16 +1149,18 @@ const styles = StyleSheet.create({
   },
   backButton: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
-    paddingVertical: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   backButtonText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textMuted,
   },
   exportButton: {
     flex: 1,
@@ -1171,11 +1175,12 @@ const styles = StyleSheet.create({
   submitButton: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#1976d2',
-    borderRadius: 6,
-    paddingVertical: 12,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
   },
   submitButtonText: {
     fontSize: 14,

@@ -1,6 +1,6 @@
 import './i18n/i18n';
 import * as React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { TouchableOpacity, Text, View, StyleSheet, Animated, Alert } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Updates from 'expo-updates';
 import i18n from './i18n/i18n';
+import { colors, spacing } from './theme/theme';
 import HomeScreen from './screens/HomeScreen';
 import ContractFormScreen from './screens/ContractFormScreen';
 import LandlordProfilesScreen from './screens/LandlordProfilesScreen';
@@ -24,6 +25,19 @@ import { OnboardingProvider, useOnboarding } from './context/OnboardingContext';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
+
+const navigationTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: colors.primary,
+    background: colors.background,
+    card: colors.surface,
+    text: colors.text,
+    border: colors.border,
+    notification: colors.danger,
+  },
+};
 
 function HomeStack() {
   const { t } = useTranslation();
@@ -47,15 +61,17 @@ function HomeStack() {
     <Stack.Navigator
       screenOptions={({ navigation, route }) => ({
         headerStyle: {
-          backgroundColor: '#f8f9fa',
+          backgroundColor: colors.surface,
           elevation: 0,
           shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
         },
-        headerTintColor: '#1976d2',
+        headerTintColor: colors.primary,
         headerTitleStyle: {
-          fontSize: 18,
+          fontSize: 17,
           fontWeight: '600',
-          color: '#333',
+          color: colors.text,
         },
         cardStyleInterpolator: ({ current, layouts }) => {
           return {
@@ -85,10 +101,13 @@ function HomeStack() {
             <TouchableOpacity
               onPress={() => navigation.goBack()}
               activeOpacity={0.7}
-              style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 8 }}
+              style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.md }}
             >
-              <MaterialCommunityIcons name="chevron-left" size={26} color="#1976d2" />
-              <Text style={{ fontSize: 16, color: '#1976d2', marginLeft: -4 }}>
+              <MaterialCommunityIcons name="chevron-left" size={26} color={colors.primary} />
+              <Text
+                numberOfLines={1}
+                style={{ fontSize: 15, color: colors.primary, marginLeft: -4, fontWeight: '500', maxWidth: 110 }}
+              >
                 {backLabel}
               </Text>
             </TouchableOpacity>
@@ -176,18 +195,19 @@ function RootBottomTabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        tabBarActiveTintColor: '#1976d2',
-        tabBarInactiveTintColor: '#999',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textFaint,
         tabBarStyle: {
-          backgroundColor: '#fff',
+          backgroundColor: colors.surface,
           borderTopWidth: 1,
-          borderTopColor: '#eee',
-          paddingBottom: insets.bottom > 0 ? insets.bottom : 8,
-          paddingTop: 8,
-          height: 55 + (insets.bottom > 0 ? insets.bottom : 0),
+          borderTopColor: colors.border,
+          paddingBottom: insets.bottom > 0 ? insets.bottom : spacing.sm,
+          paddingTop: spacing.sm,
+          height: 58 + (insets.bottom > 0 ? insets.bottom : 0),
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
+          fontWeight: '600',
           marginBottom: 4,
         },
         headerShown: false,
@@ -307,7 +327,7 @@ function AppContent() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
+      <NavigationContainer theme={navigationTheme}>
         {hasSeenOnboarding ? (
           <RootBottomTabNavigator />
         ) : (

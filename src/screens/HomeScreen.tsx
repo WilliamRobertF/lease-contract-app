@@ -8,6 +8,7 @@ import { NavigationProp } from '../types/navigationTypes';
 import { GeneratedContract } from '../types/contractTypes';
 import { getGeneratedContracts } from '../utils/storageManager';
 import { formatDate } from 'date-fns';
+import { colors, radius, shadow, spacing, typography } from '../theme/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -54,19 +55,20 @@ export default function HomeScreen() {
     icon,
     label,
     onPress,
-    color = '#1976d2',
+    color = colors.primary,
+    tint = colors.primarySoft,
   }: {
     icon: string;
     label: string;
     onPress: () => void;
     color?: string;
+    tint?: string;
   }) => (
-    <TouchableOpacity
-      style={[styles.actionButton, { borderColor: color }]}
-      onPress={onPress}
-    >
-      <MaterialCommunityIcons name={icon as any} size={28} color={color} />
-      <Text style={[styles.actionButtonText, { color }]}>{label}</Text>
+    <TouchableOpacity style={styles.actionButton} onPress={onPress} activeOpacity={0.8}>
+      <View style={[styles.actionIconContainer, { backgroundColor: tint }]}>
+        <MaterialCommunityIcons name={icon as any} size={26} color={color} />
+      </View>
+      <Text style={styles.actionButtonText}>{label}</Text>
     </TouchableOpacity>
   );
 
@@ -74,7 +76,12 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <ScrollView style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.welcomeTitle}>{t('appTitle')}</Text>
+          <View style={styles.brandRow}>
+            <View style={styles.brandMark}>
+              <MaterialCommunityIcons name="home-heart" size={22} color={colors.white} />
+            </View>
+            <Text style={styles.welcomeTitle}>{t('appTitle')}</Text>
+          </View>
           <Text style={styles.subtitle}>{t('manageContracts')}</Text>
         </View>
 
@@ -84,25 +91,29 @@ export default function HomeScreen() {
             <QuickActionButton
               icon="account-plus"
               label={t('landlords')}
-              color="#4caf50"
+              color={colors.success}
+              tint={colors.successSoft}
               onPress={() => navigation.navigate('LandlordProfiles')}
             />
             <QuickActionButton
               icon="home-plus"
               label={t('properties')}
-              color="#ff9800"
+              color={colors.warning}
+              tint={colors.warningSoft}
               onPress={() => navigation.navigate('PropertyProfiles')}
             />
             <QuickActionButton
               icon="file-document-plus"
               label={t('newContract')}
-              color="#1976d2"
+              color={colors.primary}
+              tint={colors.primarySoft}
               onPress={() => navigation.navigate('ContractGeneration')}
             />
             <QuickActionButton
               icon="file-check"
               label={t('viewMyContracts')}
-              color="#9c27b0"
+              color={colors.accent}
+              tint={colors.accentSoft}
               onPress={() => navigation.navigate('GeneratedContracts')}
             />
           </View>
@@ -145,35 +156,46 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
   },
   header: {
-    marginBottom: 24,
+    marginBottom: spacing.xl,
+  },
+  brandRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  brandMark: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.card,
   },
   welcomeTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#333',
-    marginBottom: 6,
+    ...typography.h1,
+    flex: 1,
   },
   subtitle: {
-    fontSize: 14,
-    color: '#999',
+    ...typography.body,
+    paddingLeft: 38 + spacing.md,
   },
   section: {
-    marginBottom: 24,
+    marginBottom: spacing.xl,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
+    ...typography.title,
+    marginBottom: spacing.md,
   },
   actionGrid: {
     flexDirection: 'row',
@@ -183,19 +205,24 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     width: '48%',
-    borderWidth: 2,
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 12,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+  actionIconContainer: {
+    width: 46,
+    height: 46,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f9f9f9',
+    marginBottom: spacing.md,
   },
   actionButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
-    marginTop: 8,
-    textAlign: 'center',
+    color: colors.text,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -254,20 +281,22 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   alertCard: {
-    backgroundColor: '#fffbea',
+    backgroundColor: colors.surface,
     borderLeftWidth: 4,
-    borderLeftColor: '#ff9800',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    borderLeftColor: colors.warning,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    ...shadow.card,
   },
   noAlertCard: {
-    backgroundColor: '#e3f2fd',
+    backgroundColor: colors.surface,
     borderLeftWidth: 4,
-    borderLeftColor: '#1976d2',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    borderLeftColor: colors.primary,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    ...shadow.card,
   },
   alertContent: {
     flex: 1,
@@ -275,18 +304,16 @@ const styles = StyleSheet.create({
   alertTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
     marginBottom: 2,
   },
   noAlertTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1976d2',
+    color: colors.primary,
     marginBottom: 2,
   },
   alertText: {
-    fontSize: 12,
-    color: '#666',
-    lineHeight: 16,
+    ...typography.caption,
   },
 });

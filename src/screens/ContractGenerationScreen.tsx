@@ -802,6 +802,11 @@ export default function ContractGenerationScreen() {
           </View>
         </ScrollView>
 
+        <View style={styles.legalNotice}>
+          <MaterialCommunityIcons name="alert-outline" size={16} color="#8a6d3b" />
+          <Text style={styles.legalNoticeText}>{t('legalNotice')}</Text>
+        </View>
+
         <View style={styles.buttonGroup}>
           <TouchableOpacity style={styles.backButton} onPress={() => setStep('template')}>
             <Text style={styles.backButtonText}>{t('back')}</Text>
@@ -1020,6 +1025,24 @@ const styles = StyleSheet.create({
   },
   previewContent: {
     marginBottom: 16,
+  },
+  legalNotice: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#fffbea',
+    borderWidth: 1,
+    borderColor: '#f0e0a8',
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginBottom: 8,
+  },
+  legalNoticeText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#8a6d3b',
+    marginLeft: 6,
   },
   previewSection: {
     marginBottom: 16,

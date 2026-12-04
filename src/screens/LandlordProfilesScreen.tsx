@@ -11,6 +11,7 @@ import {
   Platform,
   Keyboard,
   Pressable,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Formik } from 'formik';
@@ -172,10 +173,11 @@ export default function LandlordProfilesScreen() {
           style={{ flex: 1 }}
           onPress={() => Keyboard.dismiss()}
         >
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView
             ref={scrollViewRef}
             keyboardShouldPersistTaps="always"
-            contentContainerStyle={styles.scrollContentContainer}
+            contentContainerStyle={[styles.scrollContentContainer, { paddingBottom: 120 + insets.bottom }]}
             scrollEventThrottle={16}
           >
             <Formik
@@ -288,6 +290,7 @@ export default function LandlordProfilesScreen() {
             )}
             </Formik>
           </ScrollView>
+          </KeyboardAvoidingView>
         </Pressable>
       </SafeAreaView>
     );

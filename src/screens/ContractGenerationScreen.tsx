@@ -11,7 +11,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -53,6 +53,7 @@ interface ContractGenerationState {
 export default function ContractGenerationScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('landlord');
   const [landlords, setLandlords] = useState<LandlordProfile[]>([]);
   const [properties, setProperties] = useState<PropertyProfile[]>([]);
@@ -325,8 +326,7 @@ export default function ContractGenerationScreen() {
   const renderTenantForm = () => {
     return (
       <View style={styles.stepContainer}>
-
-
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Formik
           initialValues={{
             name: '',
@@ -380,7 +380,7 @@ export default function ContractGenerationScreen() {
               <ScrollView
                 ref={scrollViewRef}
                 style={styles.formContainer}
-                contentContainerStyle={{ paddingBottom: 120 }}
+                contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={true}
                 keyboardDismissMode="on-drag"
@@ -739,6 +739,7 @@ export default function ContractGenerationScreen() {
             </>
           )}
         </Formik>
+        </KeyboardAvoidingView>
       </View>
     );
   };

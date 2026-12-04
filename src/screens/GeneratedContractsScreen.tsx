@@ -19,6 +19,7 @@ import { NavigationProp } from '../types/navigationTypes';
 import { getGeneratedContracts, deleteGeneratedContract, getClauses, getLandlords } from '../utils/storageManager';
 import { formatContract, removeClauseTitles } from '../utils/contractFormatter';
 import { exportToPDF } from '../utils/pdfExporter';
+import { colors, radius, spacing } from '../theme/theme';
 
 export default function GeneratedContractsScreen() {
   const { t } = useTranslation();
@@ -291,10 +292,12 @@ const styles = StyleSheet.create({
   contractCard: {
     flex: 1,
     position: 'relative',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   cardContent: {
     flex: 1,
@@ -323,11 +326,11 @@ const styles = StyleSheet.create({
   contractTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   contractProperty: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     marginTop: 2,
   },
   cardDetails: {
@@ -353,7 +356,7 @@ const styles = StyleSheet.create({
     color: '#2e7d32',
   },
   activeBadgeSmall: {
-    backgroundColor: '#4caf50',
+    backgroundColor: colors.success,
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -390,7 +393,7 @@ const styles = StyleSheet.create({
   },
   contractDetail: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
   },
   deleteButton: {
     width: 44,
@@ -416,7 +419,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#999',
+    color: colors.textMuted,
     marginTop: 12,
   },
   modalOverlay: {
@@ -434,7 +437,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border,
     backgroundColor: '#fff',
   },
   modalButton: {
@@ -451,7 +454,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   scrollContent: {
     flex: 1,
@@ -466,7 +469,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
   },
   formattedContractText: {
     fontSize: 13,
@@ -477,25 +480,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#1976d2',
-    borderRadius: 6,
-    paddingVertical: 12,
+    borderColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 16,
     marginBottom: 8,
   },
   duplicateModalButtonText: {
-    color: '#1976d2',
+    color: colors.primary,
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 8,
   },
   deleteModalButton: {
     flexDirection: 'row',
-    backgroundColor: '#d32f2f',
-    borderRadius: 6,
-    paddingVertical: 12,
+    backgroundColor: colors.danger,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 16,

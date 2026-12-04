@@ -25,6 +25,7 @@ import { RootStackParamList, NavigationProp } from '../types/navigationTypes';
 import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
 import AutocompleteInput from '../components/AutocompleteInput';
+import { colors, radius, spacing, typography } from '../theme/theme';
 import { BRAZILIAN_CITIES, BRAZILIAN_NEIGHBORHOODS } from '../utils/constants';
 
 function generateId(): string {
@@ -383,13 +384,11 @@ export default function PropertyProfilesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    ...typography.h2,
+    marginBottom: spacing.sm,
   },
   scrollView: {
     flex: 1,
@@ -398,74 +397,75 @@ const styles = StyleSheet.create({
     paddingBottom: 300, // Extra space for autocomplete dropdown visibility when keyboard is open
   },
   formContainer: {
-    padding: 16,
-    gap: 16,
+    padding: spacing.lg,
+    gap: spacing.lg,
   },
   buttonGroup: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 8,
+    gap: spacing.md,
+    marginTop: spacing.sm,
   },
   section: {
-    gap: 8,
+    gap: spacing.sm,
     flex: 1,
   },
   row: {
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.md,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
+    ...typography.label,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
     fontSize: 14,
-    color: '#333',
-    backgroundColor: '#f9f9f9',
+    color: colors.text,
+    backgroundColor: colors.surface,
   },
   errorText: {
-    color: '#d32f2f',
+    color: colors.danger,
     fontSize: 12,
   },
   addButtonContainer: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
   },
   listContent: {
-    paddingHorizontal: 16,
-    paddingVertical: 0,
-    gap: 8,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
   },
   propertyCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginBottom: 8,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   propertyInfo: {
     flex: 1,
   },
   propertyName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text,
   },
   propertyDetail: {
     fontSize: 12,
-    color: '#666',
-    marginTop: 4,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
   },
   propertyActions: {
     flexDirection: 'row',
@@ -474,11 +474,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.lg,
   },
   emptyText: {
-    fontSize: 16,
-    color: '#999',
-    marginTop: 12,
+    fontSize: 15,
+    color: colors.textMuted,
+    marginTop: spacing.md,
   },
 });

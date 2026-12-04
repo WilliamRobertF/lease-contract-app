@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -8,69 +8,101 @@ import { NavigationProp } from '../types/navigationTypes';
 import { GeneratedContract } from '../types/contractTypes';
 import { getGeneratedContracts } from '../utils/storageManager';
 import { formatDate } from 'date-fns';
+import GuidedTour, { TourRect, TourStep } from '../components/GuidedTour';
+import { useTour } from '../context/TourContext';
 import { colors, radius, shadow, spacing, typography } from '../theme/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const [expiringContracts, setExpiringContracts] = useState<GeneratedContract[]>([]);
+  const { hasSeenTour, tourRequested, clearTourRequest, completeTour } = useTour();
 
-  useFocusEffect(
-    React.useCallback(() => {
-      loadExpiringContracts();
-    }, [])
-  );
+  const contractRef = useRef<React.ComponentRef<typeof View>>(null);
+  const landlordsRef = useRef<React.ComponentRef<typeof View>>(null);
+  const propertiesRef = useRef<React.ComponentRef<typeof View>>(null);
+  const contractsRef = useRef<React.ComponentRef<typeof View>>(null);
+  const alertsRef = useRef<React.ComponentRef<typeof View>>(null);
+
+  const [targets, setTargets] = useState<Record<string, TourRect | null>>({});
+  const [showTour, setShowTour] = useState(false);
 
   const loadExpiringContracts = async () => {
     try {
       const contracts = await getGeneratedContracts();
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      
 
       const thirtyDaysLater = new Date(today);
       thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
-      
+
       const expiring = contracts.filter(contract => {
         const endDate = new Date(contract.endDate);
         endDate.setHours(0, 0, 0, 0);
         return endDate <= thirtyDaysLater && endDate > today;
       }).sort((a, b) => new Date(a.endDate).getTime() - new Date(b.endDate).getTime());
-      
+
       setExpiringContracts(expiring);
     } catch (error) {
       console.error('Error loading contracts:', error);
     }
   };
 
-  const getNextContractToExpire = () => {
-    if (expiringContracts.length > 0) {
-      return expiringContracts[0];
-    }
+  const measure = (ref: React.RefObject<React.ComponentRef<typeof View> | null>): Promise<TourRect | null> =>
+    new Promise((resolve) => {
+      if (!ref.current) {
+        resolve(null);
+        return;
+      }
+      ref.current.measureInWindow((x, y, width, height) => {
+        resolve(width > 0 && height > 0 ? { x, y, width, height } : null);
+      });
+    });
 
-    return null;
+  const startTour = useCallback(async () => {
+    const [contract, landlords, properties, contracts, alerts] = await Promise.all([
+      measure(contractRef),
+      measure(landlordsRef),
+      measure(propertiesRef),
+      measure(contractsRef),
+      measure(alertsRef),
+    ]);
+
+    setTargets({ contract, landlords, properties, contracts, alerts });
+    setShowTour(true);
+  }, []);
+
+  const finishTour = async () => {
+    setShowTour(false);
+    await completeTour();
   };
 
-  const QuickActionButton = ({
-    icon,
-    label,
-    onPress,
-    color = colors.primary,
-    tint = colors.primarySoft,
-  }: {
-    icon: string;
-    label: string;
-    onPress: () => void;
-    color?: string;
-    tint?: string;
-  }) => (
-    <TouchableOpacity style={styles.actionButton} onPress={onPress} activeOpacity={0.8}>
-      <View style={[styles.actionIconContainer, { backgroundColor: tint }]}>
-        <MaterialCommunityIcons name={icon as any} size={26} color={color} />
-      </View>
-      <Text style={styles.actionButtonText}>{label}</Text>
-    </TouchableOpacity>
+  useFocusEffect(
+    useCallback(() => {
+      loadExpiringContracts();
+
+      if (hasSeenTour && !tourRequested) {
+        return;
+      }
+
+      const timer = setTimeout(() => {
+        if (tourRequested) {
+          clearTourRequest();
+        }
+        startTour();
+      }, 500);
+
+      return () => clearTimeout(timer);
+    }, [hasSeenTour, tourRequested, clearTourRequest, startTour])
   );
+
+  const tourSteps: TourStep[] = [
+    { key: 'contract', title: t('tourContractTitle'), description: t('tourContractText') },
+    { key: 'landlords', title: t('tourLandlordsTitle'), description: t('tourLandlordsText') },
+    { key: 'properties', title: t('tourPropertiesTitle'), description: t('tourPropertiesText') },
+    { key: 'contracts', title: t('tourContractsTitle'), description: t('tourContractsText') },
+    { key: 'alerts', title: t('tourAlertsTitle'), description: t('tourAlertsText') },
+  ];
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -80,41 +112,81 @@ export default function HomeScreen() {
           <Text style={styles.subtitle}>{t('manageContracts')}</Text>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('quickActions')}</Text>
-          <View style={styles.actionGrid}>
-            <QuickActionButton
-              icon="account-plus"
-              label={t('landlords')}
-              color={colors.success}
-              tint={colors.successSoft}
+        <View ref={contractRef} collapsable={false}>
+          <TouchableOpacity
+            style={styles.primaryCard}
+            onPress={() => navigation.navigate('ContractGeneration')}
+            activeOpacity={0.9}
+          >
+            <View style={styles.primaryIcon}>
+              <MaterialCommunityIcons name="file-document-plus" size={24} color={colors.primary} />
+            </View>
+            <View style={styles.primaryText}>
+              <Text style={styles.primaryTitle}>{t('newContract')}</Text>
+              <Text style={styles.primarySubtitle}>{t('newContractSubtitle')}</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.white} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.rowsCard}>
+          <View ref={landlordsRef} collapsable={false}>
+            <TouchableOpacity
+              style={styles.row}
               onPress={() => navigation.navigate('LandlordProfiles')}
-            />
-            <QuickActionButton
-              icon="home-plus"
-              label={t('properties')}
-              color={colors.warning}
-              tint={colors.warningSoft}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.rowIcon, { backgroundColor: colors.successSoft }]}>
+                <MaterialCommunityIcons name="account-group-outline" size={20} color={colors.success} />
+              </View>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('landlords')}</Text>
+                <Text style={styles.rowSubtitle}>{t('landlordsRowSubtitle')}</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textFaint} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View ref={propertiesRef} collapsable={false}>
+            <TouchableOpacity
+              style={styles.row}
               onPress={() => navigation.navigate('PropertyProfiles')}
-            />
-            <QuickActionButton
-              icon="file-document-plus"
-              label={t('newContract')}
-              color={colors.primary}
-              tint={colors.primarySoft}
-              onPress={() => navigation.navigate('ContractGeneration')}
-            />
-            <QuickActionButton
-              icon="file-check"
-              label={t('viewMyContracts')}
-              color={colors.accent}
-              tint={colors.accentSoft}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.rowIcon, { backgroundColor: colors.warningSoft }]}>
+                <MaterialCommunityIcons name="home-outline" size={20} color={colors.warning} />
+              </View>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('properties')}</Text>
+                <Text style={styles.rowSubtitle}>{t('propertiesRowSubtitle')}</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textFaint} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View ref={contractsRef} collapsable={false}>
+            <TouchableOpacity
+              style={styles.row}
               onPress={() => navigation.navigate('GeneratedContracts')}
-            />
+              activeOpacity={0.7}
+            >
+              <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
+                <MaterialCommunityIcons name="file-check-outline" size={20} color={colors.accent} />
+              </View>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('viewMyContracts')}</Text>
+                <Text style={styles.rowSubtitle}>{t('contractsRowSubtitle')}</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textFaint} />
+            </TouchableOpacity>
           </View>
         </View>
 
-        <View style={styles.section}>
+        <View ref={alertsRef} collapsable={false} style={styles.alertsSection}>
           <Text style={styles.sectionTitle}>{t('alerts').charAt(0).toUpperCase() + t('alerts').slice(1)}</Text>
           {expiringContracts.length > 0 ? (
             <View style={styles.alertsContainer}>
@@ -146,6 +218,13 @@ export default function HomeScreen() {
           )}
         </View>
       </ScrollView>
+
+      <GuidedTour
+        visible={showTour}
+        steps={tourSteps}
+        targets={targets}
+        onFinish={finishTour}
+      />
     </SafeAreaView>
   );
 }
@@ -171,93 +250,86 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.body,
   },
-  section: {
+  primaryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+    ...shadow.floating,
+  },
+  primaryIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.md,
+  },
+  primaryText: {
+    flex: 1,
+  },
+  primaryTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: colors.white,
+    marginBottom: 2,
+  },
+  primarySubtitle: {
+    fontSize: 12,
+    color: colors.primarySoft,
+  },
+  rowsCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    marginBottom: spacing.xl,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    gap: spacing.md,
+  },
+  rowIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowText: {
+    flex: 1,
+  },
+  rowTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  rowSubtitle: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 1,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginLeft: spacing.lg + 38 + spacing.md,
+  },
+  alertsSection: {
     marginBottom: spacing.xl,
   },
   sectionTitle: {
     ...typography.title,
     marginBottom: spacing.md,
   },
-  actionGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    justifyContent: 'space-between',
-  },
-  actionButton: {
-    width: '48%',
-    borderRadius: radius.lg,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.surface,
-    ...shadow.card,
-  },
-  actionIconContainer: {
-    width: 46,
-    height: 46,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
-  actionButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'space-between',
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.text,
-    marginTop: 8,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: colors.textMuted,
-    marginTop: 4,
-    textAlign: 'center',
-  },
-  tipsContainer: {
-    gap: 12,
-  },
-  tipCard: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  tipContent: {
-    flex: 1,
-  },
-  tipTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 3,
-  },
-  tipText: {
-    fontSize: 12,
-    color: colors.textMuted,
-    lineHeight: 16,
-  },
   alertsContainer: {
-    gap: 12,
+    gap: spacing.sm,
   },
   alertCard: {
     backgroundColor: colors.warningSoft,

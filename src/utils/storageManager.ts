@@ -8,6 +8,7 @@ const CLAUSES_KEY = '@lease_app_clauses';
 const TEMPLATES_KEY = '@lease_app_templates';
 const GENERATED_CONTRACTS_KEY = '@lease_app_generated_contracts';
 const ONBOARDING_KEY = '@lease_app_has_seen_onboarding';
+const HAS_SEEN_TOUR_KEY = '@lease_app_has_seen_tour';
 
 const DEFAULT_TEMPLATES: ContractTemplate[] = [
   {
@@ -277,6 +278,24 @@ export async function clearOnboarding(): Promise<void> {
   }
 }
 
+export async function getHasSeenTour(): Promise<boolean> {
+  try {
+    const value = await AsyncStorage.getItem(HAS_SEEN_TOUR_KEY);
+    return value === 'true';
+  } catch (error) {
+    console.error('Error getting tour status:', error);
+    return false;
+  }
+}
+
+export async function setHasSeenTour(): Promise<void> {
+  try {
+    await AsyncStorage.setItem(HAS_SEEN_TOUR_KEY, 'true');
+  } catch (error) {
+    console.error('Error setting tour status:', error);
+  }
+}
+
 export async function resetAllData(): Promise<void> {
   try {
     await AsyncStorage.multiRemove([
@@ -285,6 +304,7 @@ export async function resetAllData(): Promise<void> {
       TEMPLATES_KEY,
       GENERATED_CONTRACTS_KEY,
       ONBOARDING_KEY,
+      HAS_SEEN_TOUR_KEY,
     ]);
     await saveClauses(DEFAULT_CLAUSES);
   } catch (error) {

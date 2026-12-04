@@ -23,6 +23,7 @@ import ContractTemplatesScreen from './screens/ContractTemplatesScreen';
 import OnboardingScreen from './screens/OnboardingScreen';
 import AboutScreen from './screens/AboutScreen';
 import { OnboardingProvider, useOnboarding } from './context/OnboardingContext';
+import { TourProvider } from './context/TourContext';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -339,7 +340,9 @@ export default function App() {
   return (
     <I18nextProvider i18n={i18n}>
       <OnboardingProvider>
-        <AppContent />
+        <TourProvider>
+          <AppContent />
+        </TourProvider>
       </OnboardingProvider>
     </I18nextProvider>
   );

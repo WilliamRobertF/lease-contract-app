@@ -92,11 +92,17 @@ export async function getClauses(): Promise<Clause[]> {
         return DEFAULT_CLAUSES;
       }
 
-      const migratedClauses = clauses.map((clause: Clause) =>
-        typeof clause.content === 'string' && clause.content.includes('na Rua {STREET}')
-          ? { ...clause, content: clause.content.replace('na Rua {STREET}', 'na {STREET}') }
-          : clause
-      );
+      const migratedClauses = clauses.map((clause: Clause) => {
+        if (typeof clause.content !== 'string') {
+          return clause;
+        }
+
+        const content = clause.content
+          .replace('na Rua {STREET}', 'em {STREET}')
+          .replace('na {STREET}', 'em {STREET}');
+
+        return content === clause.content ? clause : { ...clause, content };
+      });
 
       const hasMigratedClause = migratedClauses.some(
         (clause: Clause, index: number) => clause.content !== clauses[index].content

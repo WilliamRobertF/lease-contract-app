@@ -90,6 +90,10 @@ export default function ClausesScreen() {
         onPress: async () => {
           const updated = clauses.filter((c) => c.id !== id);
           await saveClauses(updated);
+          setClauses(updated);
+          setSelectedClause(null);
+          setEditingClause(null);
+          setShowEditModal(false);
           loadClauses();
         },
       },
@@ -255,10 +259,7 @@ export default function ClausesScreen() {
               <View style={styles.buttonGroup}>
                 <TouchableOpacity
                   style={[styles.button, styles.deleteButton]}
-                  onPress={() => {
-                    handleDeleteClause(editingClause!.id);
-                    setShowEditModal(false);
-                  }}
+                  onPress={() => handleDeleteClause(editingClause!.id)}
                 >
                   <MaterialCommunityIcons name="delete" size={20} color="#fff" />
                   <Text style={styles.deleteButtonText}>{t('delete')}</Text>

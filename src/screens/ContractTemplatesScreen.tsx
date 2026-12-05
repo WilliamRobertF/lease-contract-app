@@ -85,6 +85,7 @@ export default function ContractTemplatesScreen() {
         text: t('deleteTemplate'),
         onPress: async () => {
           await deleteTemplate(id);
+          setSelectedTemplate(null);
           loadData();
         },
       },
@@ -197,10 +198,7 @@ export default function ContractTemplatesScreen() {
             <Text style={styles.modalTitle}>{selectedTemplate?.name}</Text>
             {!selectedTemplate?.id.startsWith('template-default-') ? (
               <TouchableOpacity
-                onPress={() => {
-                  handleDeleteTemplate(selectedTemplate!.id);
-                  setSelectedTemplate(null);
-                }}
+                onPress={() => handleDeleteTemplate(selectedTemplate!.id)}
                 style={styles.modalButton}
               >
                 <MaterialCommunityIcons name="delete" size={24} color="#f44336" />

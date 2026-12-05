@@ -3,7 +3,7 @@ import { LandlordProfile, PropertyProfile, PersonData } from '../types/contractT
 import { format } from 'date-fns';
 import i18n from '../i18n/i18n';
 import { applyGenderToContract, g } from './genderText';
-import { ensureStreetType } from './addressUtils';
+import { ensureStreetType, streetWithPreposition } from './addressUtils';
 
 interface ContractDataForFormat {
   landlord?: LandlordProfile;
@@ -68,6 +68,7 @@ export function formatContract(data: ContractDataForFormat, allClauses: Clause[]
   const values: Record<string, string> = {};
   values['PROPERTY'] = safe(data.property?.data.description);
   values['STREET'] = ensureStreetType(data.property?.data.street);
+  values['STREET_WITH_PREPOSITION'] = streetWithPreposition(data.property?.data.street);
   values['NUMBER'] = safe(data.property?.data.number);
   values['ZIPCODE'] = safe(data.property?.data.zipCode);
   values['NEIGHBORHOOD'] = safe(data.property?.data.neighborhood);

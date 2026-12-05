@@ -17,6 +17,22 @@ const STREET_TYPES = [
   'passagem',
   'ladeira',
   'escadaria',
+  'viaduto',
+  'parque',
+  'pátio',
+  'patio',
+  'adro',
+];
+
+const MASCULINE_STREET_TYPES = [
+  'largo',
+  'beco',
+  'caminho',
+  'viaduto',
+  'parque',
+  'pátio',
+  'patio',
+  'adro',
 ];
 
 export function ensureStreetType(street?: string): string {
@@ -36,4 +52,17 @@ export function ensureStreetType(street?: string): string {
   }
 
   return `Rua ${trimmed}`;
+}
+
+export function streetWithPreposition(street?: string): string {
+  const normalized = ensureStreetType(street);
+
+  if (!normalized) {
+    return '';
+  }
+
+  const firstWord = normalized.split(' ')[0].toLowerCase().replace(/\.$/, '');
+  const preposition = MASCULINE_STREET_TYPES.includes(firstWord) ? 'no' : 'na';
+
+  return `${preposition} ${normalized}`;
 }

@@ -98,8 +98,9 @@ export async function getClauses(): Promise<Clause[]> {
         }
 
         const content = clause.content
-          .replace('na Rua {STREET}', 'em {STREET}')
-          .replace('na {STREET}', 'em {STREET}');
+          .replace('na Rua {STREET}', '{STREET_WITH_PREPOSITION}')
+          .replace('na {STREET}', '{STREET_WITH_PREPOSITION}')
+          .replace('em {STREET}', '{STREET_WITH_PREPOSITION}');
 
         return content === clause.content ? clause : { ...clause, content };
       });

@@ -19,6 +19,7 @@ import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Clause } from '../types/contractTypes';
 import { getClauses, updateClause, saveClauses } from '../utils/storageManager';
+import ClauseVariablesHelp from '../components/ClauseVariablesHelp';
 import { colors, radius, spacing, typography } from '../theme/theme';
 
 export default function ClausesScreen() {
@@ -32,6 +33,26 @@ export default function ClausesScreen() {
   const [showCreateClauseModal, setShowCreateClauseModal] = useState(false);
   const [newClauseTitle, setNewClauseTitle] = useState('');
   const [newClauseContent, setNewClauseContent] = useState('');
+  const [createSelection, setCreateSelection] = useState({ start: 0, end: 0 });
+  const [editSelection, setEditSelection] = useState({ start: 0, end: 0 });
+
+  const insertVariable = (
+    variable: string,
+    value: string,
+    update: (next: string) => void,
+    selection: { start: number; end: number },
+    setSelection: (next: { start: number; end: number }) => void
+  ) => {
+    const token = `{${variable}}`;
+    const start = Math.max(0, Math.min(selection.start, selection.end));
+    const end = Math.max(selection.start, selection.end);
+    const next = `${value.slice(0, start)}${token}${value.slice(end)}`;
+
+    update(next);
+
+    const cursor = start + token.length;
+    setSelection({ start: cursor, end: cursor });
+  };
 
   useEffect(() => {
     loadClauses();
@@ -210,8 +231,22 @@ export default function ClausesScreen() {
                 placeholder={t('clauseContent')}
                 multiline
                 value={editingClause?.content}
+                onSelectionChange={(event) => setEditSelection(event.nativeEvent.selection)}
                 onChangeText={(text) =>
                   setEditingClause(editingClause ? { ...editingClause, content: text } : null)
+                }
+              />
+
+              <ClauseVariablesHelp
+                onInsert={(variable) =>
+                  insertVariable(
+                    variable,
+                    editingClause?.content || '',
+                    (next) =>
+                      setEditingClause(editingClause ? { ...editingClause, content: next } : null),
+                    editSelection,
+                    setEditSelection
+                  )
                 }
               />
 
@@ -279,7 +314,20 @@ export default function ClausesScreen() {
                 placeholder={t('clauseContent')}
                 multiline
                 value={newClauseContent}
+                onSelectionChange={(event) => setCreateSelection(event.nativeEvent.selection)}
                 onChangeText={setNewClauseContent}
+              />
+
+              <ClauseVariablesHelp
+                onInsert={(variable) =>
+                  insertVariable(
+                    variable,
+                    newClauseContent,
+                    setNewClauseContent,
+                    createSelection,
+                    setCreateSelection
+                  )
+                }
               />
 
 

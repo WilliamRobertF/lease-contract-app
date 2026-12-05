@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { useTourTarget } from '../context/TourContext';
 import { useKeyboardVisible, useSafeBottomInset } from '../hooks/useKeyboardVisible';
 import { lookupCep } from '../utils/cepService';
+import { ensureStreetType } from '../utils/addressUtils';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PropertyProfile, PropertyData } from '../types/contractTypes';
@@ -184,7 +185,7 @@ export default function PropertyProfilesScreen() {
     const profile: PropertyProfile = {
       id,
       createdAt: new Date(),
-      data: values,
+      data: { ...values, street: ensureStreetType(values.street) },
     };
     
     await saveProperty(profile);
@@ -301,6 +302,7 @@ export default function PropertyProfilesScreen() {
                     placeholder={t('street')}
                     value={values.street}
                     onChangeText={handleChange('street')}
+                    onBlur={() => setFieldValue('street', ensureStreetType(values.street))}
                     onFocus={() => handleFocus('street')}
                   />
                   {touched.street && errors.street && (

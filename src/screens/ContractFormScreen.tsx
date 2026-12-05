@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   ScrollView,
@@ -19,35 +19,33 @@ import { format } from 'date-fns';
 import PrimaryButton from '../components/PrimaryButton';
 import { colors, radius, spacing } from '../theme/theme';
 
-const validationSchema = Yup.object().shape({
-  landlord: Yup.object().shape({
-    name: Yup.string().required('Landlord name is required'),
-  }),
-  tenant: Yup.object().shape({
-    name: Yup.string().required('Tenant name is required'),
-  }),
-  property: Yup.object().shape({
-    description: Yup.string().required('Property description is required'),
-  }),
-  startDate: Yup.date()
-    .required('Start date is required')
-    .typeError('Start date must be a valid date'),
-  endDate: Yup.date()
-    .required('End date is required')
-    .typeError('End date must be a valid date')
-    .min(
-      Yup.ref('startDate'),
-      'End date must be after start date'
-    ),
-  monthlyRent: Yup.string()
-    .required('Monthly rent is required')
-    .test('positive', 'Monthly rent must be greater than 0', function(value) {
-      if (!value) return false;
-      const num = parseFloat(value.replace(',', '.'));
-      return num > 0;
+const buildValidationSchema = (t: (key: string) => string) =>
+  Yup.object().shape({
+    landlord: Yup.object().shape({
+      name: Yup.string().required(t('landlordNameRequired')),
     }),
-  dueDay: Yup.string(),
-});
+    tenant: Yup.object().shape({
+      name: Yup.string().required(t('tenantNameRequired')),
+    }),
+    property: Yup.object().shape({
+      description: Yup.string().required(t('propertyDescriptionRequired')),
+    }),
+    startDate: Yup.date()
+      .required(t('startDateRequired'))
+      .typeError(t('startDateRequired')),
+    endDate: Yup.date()
+      .required(t('endDateRequired'))
+      .typeError(t('endDateRequired'))
+      .min(Yup.ref('startDate'), t('endDateAfterStart')),
+    monthlyRent: Yup.string()
+      .required(t('monthlyRentRequired'))
+      .test('positive', t('monthlyRentPositive'), function (value) {
+        if (!value) return false;
+        const num = parseFloat(value.replace(',', '.'));
+        return num > 0;
+      }),
+    dueDay: Yup.string(),
+  });
 
 const initialValues: ContractData = {
   landlord: {
@@ -88,6 +86,7 @@ const initialValues: ContractData = {
 export default function ContractFormScreen() {
   const { t } = useTranslation();
   const keyboardVisible = useKeyboardVisible();
+  const validationSchema = useMemo(() => buildValidationSchema(t), [t]);
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
 

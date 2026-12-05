@@ -44,7 +44,7 @@ export default function SettingsScreen() {
             try {
               await resetOnboarding();
             } catch (error) {
-              Alert.alert('Erro', t('resetError'));
+              Alert.alert(t('error'), t('resetError'));
             }
           },
           style: 'destructive',

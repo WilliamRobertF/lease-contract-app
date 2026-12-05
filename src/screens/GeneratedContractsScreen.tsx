@@ -149,7 +149,7 @@ export default function GeneratedContractsScreen() {
     try {
       await exportToPDF(formattedText, buildPdfFileName(), selectedContract);
     } catch (error) {
-      Alert.alert('Error', 'Failed to export PDF');
+      Alert.alert(t('error'), t('pdfExportError'));
       console.error('Error exporting PDF:', error);
     }
   };

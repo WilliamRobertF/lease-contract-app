@@ -98,7 +98,7 @@ export default function ClausesScreen() {
 
   const handleCreateClause = async () => {
     if (!newClauseTitle.trim() || !newClauseContent.trim()) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert(t('error'), t('fillAllFields'));
       return;
     }
 

@@ -46,7 +46,7 @@ export async function exportToPDF(
         UTI: "com.adobe.pdf",
       });
     } else {
-      Alert.alert("Sucesso", `Contrato salvo em: ${sharedFile.uri}`);
+      Alert.alert(i18n.t("success"), i18n.t("pdfSavedTo", { path: sharedFile.uri }));
     }
   } catch (error) {
     console.error("Error exporting to PDF:", error);
@@ -55,7 +55,7 @@ export async function exportToPDF(
       await Print.printAsync({ html: generateContractHTML(htmlContent, contractData) });
     } catch (printError) {
       console.error("Error opening the print dialog:", printError);
-      Alert.alert("Erro", "Falha ao gerar PDF");
+      Alert.alert(i18n.t("error"), i18n.t("pdfGenerateError"));
     }
   } finally {
     try {

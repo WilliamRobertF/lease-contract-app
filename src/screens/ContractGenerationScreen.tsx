@@ -264,7 +264,7 @@ export default function ContractGenerationScreen() {
 
   const handleGenerateContract = async () => {
     if (!contractData.landlord || !contractData.property || !contractData.tenant || !contractData.template) {
-      Alert.alert('Error', 'Missing contract data');
+      Alert.alert(t('error'), t('missingContractData'));
       return;
     }
 
@@ -300,7 +300,7 @@ export default function ContractGenerationScreen() {
         },
       ]);
     } catch (error) {
-      Alert.alert('Error', 'Failed to save contract');
+      Alert.alert(t('error'), t('contractSaveError'));
       console.error('Error generating contract:', error);
     }
   };

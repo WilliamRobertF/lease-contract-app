@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   ScrollView,
@@ -43,14 +43,15 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
-const validationSchema = Yup.object().shape({
-  name: Yup.string().required('Name is required'),
-  nationality: Yup.string().required('Nationality is required'),
-  maritalStatus: Yup.string(),
-  rg: Yup.string(),
-  cpf: Yup.string(),
-  birthplace: Yup.string(),
-});
+const buildValidationSchema = (t: (key: string) => string) =>
+  Yup.object().shape({
+    name: Yup.string().required(t('nameRequired')),
+    nationality: Yup.string().required(t('nationalityRequired')),
+    maritalStatus: Yup.string(),
+    rg: Yup.string(),
+    cpf: Yup.string(),
+    birthplace: Yup.string(),
+  });
 
 const initialValues: PersonData = {
   name: '',
@@ -74,6 +75,7 @@ export default function LandlordProfilesScreen() {
   const [editingData, setEditingData] = useState<PersonData | null>(null);
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const keyboardVisible = useKeyboardVisible();
+  const validationSchema = useMemo(() => buildValidationSchema(t), [t]);
 
   const nationalities =
     i18n.language === 'pt'

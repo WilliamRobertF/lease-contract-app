@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   ScrollView,
@@ -36,15 +36,16 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
-const validationSchema = Yup.object().shape({
-  description: Yup.string().required('Description is required'),
-  street: Yup.string().required('Street is required'),
-  number: Yup.string().required('Number is required'),
-  zipCode: Yup.string().required('ZIP Code is required'),
-  neighborhood: Yup.string().required('Neighborhood is required'),
-  city: Yup.string(),
-  state: Yup.string(),
-});
+const buildValidationSchema = (t: (key: string) => string) =>
+  Yup.object().shape({
+    description: Yup.string().required(t('propertyDescriptionRequired')),
+    street: Yup.string().required(t('streetRequired')),
+    number: Yup.string().required(t('numberRequired')),
+    zipCode: Yup.string().required(t('zipCodeRequired')),
+    neighborhood: Yup.string().required(t('neighborhoodRequired')),
+    city: Yup.string(),
+    state: Yup.string(),
+  });
 
 const initialValues: PropertyData = {
   description: '',
@@ -72,6 +73,7 @@ export default function PropertyProfilesScreen() {
   const lastCepLookup = useRef('');
   const autoFilled = useRef({ street: '', neighborhood: '', cityState: '' });
   const keyboardVisible = useKeyboardVisible();
+  const validationSchema = useMemo(() => buildValidationSchema(t), [t]);
   const sectionY = useRef<{ [key: string]: number }>({});
 
   const handleFocus = (section: string) => {
